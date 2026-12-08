@@ -74,6 +74,8 @@ Open `index.html` and edit the `PLAN` object:
 - `weeks`: the week grid. Each day lists `{ block, sets, note }`; `sets` is the number of circles.
 - After the last week the app repeats weeks from `repeatFrom`.
 
+After a break, **Options → Restart the plan** (or the "Welcome back" card) restarts the plan on a chosen Monday at a chosen week; the weeks until then count as a break. A workout of the current week that was not started moves by itself to the next free day of that week (optional workouts are dropped instead). Each workout has a "Half time" switch (half the sets of every block), and the warm-up can be switched to a light kettlebell version.
+
 Workouts can be moved to another day of the same week ("Move" on the Today screen or in the Week view; two workouts swap). On Sunday from noon the Today screen asks you to plan the coming week; add `?plan=1` to the address to see that card any day.
 
 To preview another day, add `?date=2026-11-17` to the address.

@@ -130,6 +130,7 @@ input:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:2px solid 
 #ivDlg.hard{background:var(--grad)}
 #ivCfg{display:grid;grid-template-columns:1fr 1fr 1.6fr 1fr;gap:8px;margin-top:12px;align-items:end}
 #ivCfg label{display:flex;flex-direction:column;gap:4px;min-width:0}
+#rsDate,#rsWeek{width:auto;flex:1}
 #ivCfg input,#ivCfg select{width:100%;min-width:0;text-align:center;padding:10px 4px}
 #ivDlg .dlg-row{justify-content:center}
 .editrow{display:grid;grid-template-columns:84px 1fr auto auto auto;gap:6px;margin:0;padding:8px 0;border-top:1px solid var(--line)}
@@ -253,7 +254,7 @@ main{padding-top:14px} .card{box-shadow:0 1px 2px rgba(60,30,0,.04)}
             Days not listed are off days. type: 'game' | 'recovery'. optional: true = optional third session.
    After the last week the app repeats weeks from `repeatFrom` until you add more weeks.
    ===================================================================================== */
-const APP_VERSION = "v15";   // keep the same as VERSION in sw.js
+const APP_VERSION = "v16";   // keep the same as VERSION in sw.js
 const PLAN = {
   startDate: '2026-11-16',            // Monday of week 1
   repeatFrom: 5,                      // after the last week, cycle weeks 5…8
@@ -270,11 +271,16 @@ const PLAN = {
     4: 'Low pogo hops and harder accelerations. Only when the Achilles has been calm for weeks.',
   },
   blocks: {
-    warmup: { name: 'Warmup', items: [
-      { reps: '10', name: 'Neck side to side' }, { reps: '5+5', name: 'Neck circles' }, { reps: '10', name: 'Shoulder turns' },
-      { reps: '10', name: 'Wrists & forearms' }, { reps: '10', name: 'Broomsticks' }, { reps: '8', name: '90/90 hips' },
-      { reps: '10', name: 'Thoracic rots.' }, { reps: '15/side', name: 'Leg swings' }, { reps: '10', name: 'Bodyweight squats' },
-      { reps: '30s', name: 'Down Dog to Cobra' } ] },
+    // About 5 minutes, only the essentials: get warm, wake up the ankles and calves, open hips, back and shoulders.
+    warmup: { name: 'Warm-up (5 min)', items: [
+      { reps: '1 min', name: 'March on the spot' }, { reps: '10', name: 'Ankle rocks' },
+      { reps: '5/side', name: "World's greatest stretch" }, { reps: '10/side', name: 'Leg swings' },
+      { reps: '10', name: 'Shoulder turns' }, { reps: '10', name: 'Bodyweight squats' } ] },
+    // The same job with a light kettlebell (4 or 8 kg): fewer moves, more of the body at once.
+    warmupKb: { name: 'Warm-up with kettlebell (4–8 kg, 5 min)', items: [
+      { reps: '1 min', name: 'March on the spot' }, { reps: '10', name: 'Ankle rocks' },
+      { reps: '5+5', name: 'KB halo' }, { reps: '8', name: 'Goblet squat with pry' },
+      { reps: '10', name: 'KB deadlift' }, { reps: '10', name: 'Light 2H swings' } ] },
     calf1: { name: 'Calf & Achilles 1', items: [
       { reps: '45s', name: 'Isometric calf hold', how: 'Stand on the balls of both feet at mid-height and hold still; calms and loads the tendon.' },
       { reps: '10', name: 'Slow calf raise, two legs', how: '3 s up, 3 s down, full range on flat floor.' } ] },
@@ -395,6 +401,13 @@ const PLAN = {
   explain: {
     'Neck side to side': 'Slowly tilt the ear towards the shoulder, left and right. No forcing.',
     'Neck circles': 'Slow half circles from shoulder to shoulder through the front, then the other way.',
+    'March on the spot': 'Brisk marching, knees up, arms swinging. Just enough to get warm and breathe a little faster.',
+    'Ankle rocks': 'One foot forward, heel down, rock the knee gently forward over the toes and back. Wakes up the ankle and the Achilles without bouncing.',
+    "World's greatest stretch": 'Long lunge, both hands down inside the front foot, then turn the chest and reach the inside arm up to the ceiling. Hips, hamstrings and upper back in one move.',
+    'KB halo': 'Hold the bell upside down by the horns and circle it slowly and closely around the head, both directions. Ribs down, no arching.',
+    'Goblet squat with pry': 'Sit into a deep goblet squat and stay there: push the knees out with the elbows and shift gently from side to side. Opens hips and ankles.',
+    'KB deadlift': 'Bell between the feet, push the hips back with a flat back, grab it and stand tall. Grooves the hinge for the swings and strength work.',
+    'Light 2H swings': 'Easy two-hand swings to chest height or lower, just to warm the hips. No max effort in the warm-up.',
     'Shoulder turns': 'Big, slow arm circles from the shoulder, forwards and backwards.',
     'Wrists & forearms': 'Circle the wrists, then gently stretch the palm side and the back of the forearm.',
     'Broomsticks': 'Hold a stick wide in both hands and pass it over the head and behind the back with straight arms, then back. Opens the shoulders.',
@@ -588,7 +601,7 @@ function mergeData(a, b) {
   ['sessions', 'core', 'yoga', 'pain', 'tests', 'weekFlags', 'ivPresets', 'moves', 'planned'].forEach(k => out[k] = mergeMap(a[k], b[k]));
   out.achilles = newer(a.achilles, b.achilles);
   const yl = newer(a.yogaLink, b.yogaLink); if (yl) out.yogaLink = yl;
-  const gc = newer(a.gameCal, b.gameCal); if (gc) out.gameCal = gc;
+  ['gameCal', 'restart', 'kbWarm'].forEach(k => { const x = newer(a[k], b[k]); if (x) out[k] = x; });
   // Physio lists: the newest "current" stays current, every other list ends up in the archive (once).
   const cur = newer(a.physio.current, b.physio.current);
   const byId = {};
@@ -622,7 +635,7 @@ async function flushSave() {
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && saveTimer) flushSave();
-  if (!document.hidden) { if (account.user && account.dirty && !saveTimer) flushSave(); wakeLockSync(); render(); refreshGames(false); }
+  if (!document.hidden) { if (account.user && account.dirty && !saveTimer) flushSave(); wakeLockSync(); autoCarry(); render(); refreshGames(false); }
 });
 window.addEventListener('online', () => { if (account.user && account.dirty) flushSave(); });
 
@@ -657,7 +670,7 @@ async function setAccount(user, cloudData, saveFn, loadFn, loadedOk) {
     Object.assign(account, { user: null, saveFn: null, loadFn: null, status: '', dirty: false, cloudLoaded: false });
     data = normalize(load('data', null));
   }
-  render(); renderAccount(); refreshGames(false);
+  autoCarry(); render(); renderAccount(); refreshGames(false);
 }
 
 /* ---------- small custom confirm (native confirm() is unreliable in installed PWAs) ---------- */
@@ -696,7 +709,11 @@ $('#moveDlg').addEventListener('click', e => {
 /* ================= Plan lookups ================= */
 function weekInfo(dateIso) {
   const mon = mondayOf(dateIso);
-  const diff = Math.round((parseDate(mon) - parseDate(mondayOf(PLAN.startDate))) / 6048e5);
+  // Restart after a break: from r.start the plan runs again from week r.week; the weeks in between are a pause.
+  const r = data.restart && data.restart.start ? data.restart : null;
+  if (r && mon >= r.from && mon < r.start) return { id: mon, n: 0, pre: true, restart: r, week: null };
+  const fromR = r && mon >= r.start;
+  const diff = Math.round((parseDate(mon) - parseDate(mondayOf(fromR ? r.start : PLAN.startDate))) / 6048e5) + (fromR ? (r.week || 1) - 1 : 0);
   if (diff < 0) return { id: mon, n: diff + 1, pre: true, week: null };
   let idx = diff, repeatOf = null;
   if (idx >= PLAN.weeks.length) {
@@ -769,15 +786,49 @@ function openMove(date) {
     ${isMoved(mon) ? `<button class="linkish" data-act="move-reset" data-v="${mon}" style="margin-top:8px">Undo all moves this week</button>` : ''}`;
   $('#moveDlg').showModal();
 }
+const startText = wi => wi.restart ? `The plan restarts on ${fmtDate(wi.restart.start, true)} at week ${wi.restart.week || 1}.` : `The plan starts on ${fmtDate(PLAN.startDate, true)}.`;
+/* A workout of this week that was not done (no ticks, not skipped, not a sick day) moves by itself to the next
+   free day from today on, inside the same week. Optional workouts are not carried: missed means dropped. */
+function autoCarry() {
+  const today = todayIso(), mon = mondayOf(today);
+  if (!weekInfo(today).week) return;
+  let changed = false;
+  DAYKEYS.forEach((k, i) => {
+    const d = addDays(mon, i); if (d >= today) return;
+    const di = dayInfo(d), s = data.sessions[d];
+    if (di.type !== 'session' || di.day.optional) return;
+    if (s && (s.status || s.readiness === 'unwell' || Object.values(s.ticks || {}).some(Boolean))) return;
+    const to = DAYKEYS.find((k2, j) => { const d2 = addDays(mon, j); if (d2 < today) return false; const t = dayInfo(d2).type; return t === 'off' || t === 'recovery'; });
+    if (to) { swapDays(mon, k, to); changed = true; }
+  });
+  if (changed) persist();
+}
+/* After two weeks or more without a finished workout, offer to restart the plan next Monday. */
+function restartCard() {
+  const t = todayIso(), wi = weekInfo(t);
+  if (wi.pre || settings.restartAsked === mondayOf(t)) return '';
+  const last = Object.keys(data.sessions).filter(d => d <= t && data.sessions[d].status === 'done').sort().pop();
+  const since = [last, PLAN.startDate, data.restart && data.restart.start].filter(Boolean).sort().pop();
+  const days = Math.round((parseDate(t) - parseDate(since)) / 864e5);
+  if (days < 14) return '';
+  const next = addDays(mondayOf(t), 7);
+  return `<div class="card k-work"><h2>👋 Welcome back</h2>
+    <p class="small muted" style="margin:0 0 8px">${last ? `Last finished workout: ${fmtDate(last, true)}.` : 'No finished workout yet.'} After a break, the safe way back for the Achilles is to start again at week 1. Your history stays.</p>
+    <div class="row"><button class="btn primary" data-act="restart" data-v="${next}" data-w="1">Restart ${fmtDate(next)} at week 1</button><button class="btn" data-act="restart-later">Not now</button></div>
+    <p class="small muted" style="margin:6px 0 0">Another date or week: Options (☰) → Restart the plan.</p></div>`;
+}
+function setRestart(start, week) { data.restart = start ? { start, week: week || 1, from: mondayOf(todayIso()), t: now() } : { start: '', t: now() }; persist(); }
 const achStep = () => Math.min(4, Math.max(1, (data.achilles && data.achilles.step) || 1));
 /* The blocks to show for a session: full or light version, with Achilles-gated drills swapped for their fallback. */
-function sessionBlocks(day, light) {
+function sessionBlocks(day, light, short) {
   const step = achStep(), out = [];
   day.blocks.forEach((entry, i) => {
     let id = entry.block, lib = PLAN.blocks[id], swapped = false;
     if (!lib) return;
+    if (id === 'warmup' && data.kbWarm && data.kbWarm.on) { id = 'warmupKb'; lib = PLAN.blocks[id]; }
     if (light && lib.intense) { if (!lib.lightAlt || !PLAN.blocks[lib.lightAlt]) return; id = lib.lightAlt; lib = PLAN.blocks[id]; swapped = true; }
-    const sets = light ? Math.max(1, Math.ceil(entry.sets / 2)) : entry.sets;
+    let sets = light ? Math.max(1, Math.ceil(entry.sets / 2)) : entry.sets;
+    if (short) sets = Math.max(1, Math.ceil(sets / 2));   // half time: half the sets of every block
     const items = lib.items.filter(it => !(light && it.intense)).map(it => {
       const gated = it.achilles && step < it.achilles;
       return gated ? { ...it, name: (step === 1 && it.fallback1) || it.fallback || it.name, how: `Easier version while your Achilles step is ${step} (plan drill: ${it.name}, step ${it.achilles}).`, gated: true } : it;
@@ -878,6 +929,12 @@ function renderOptions() {
     <p class="small muted" style="margin:4px 0 8px">Share a practice or preset from Down Dog, copy the link and paste it here. The yoga button then opens the app on that practice. Leave empty for the default.</p>
     <div class="row" style="flex-wrap:nowrap"><input id="optYoga" type="url" inputmode="url" placeholder="https://www.downdogapp.com/share/…" value="${esc((data.yogaLink && data.yogaLink.url) || '')}" aria-label="Down Dog link"><button class="btn" data-act="yoga-save">Save</button></div>
     <p class="small" id="optYogaMsg" style="margin:4px 0 0"></p>
+    <h3>Restart the plan</h3>
+    <p class="small muted" style="margin:4px 0 8px">After a break, start again from an earlier week on a Monday of your choice. Your history stays; the weeks until then count as a break.</p>
+    ${data.restart && data.restart.start ? `<p class="small" style="margin:0 0 8px">Set: restart on ${fmtDate(data.restart.start, true)} at week ${data.restart.week || 1}. <button class="linkish" data-act="restart-cancel">Cancel restart</button></p>` : ''}
+    <div class="row"><select id="rsDate" aria-label="Restart on">${[1, 2, 3, 4].map(i => { const d = addDays(mondayOf(todayIso()), 7 * i); return `<option value="${d}">${fmtDate(d)}</option>`; }).join('')}</select>
+      <select id="rsWeek" aria-label="Restart at week">${[1, 2, 3, 4].map(w => `<option value="${w}">week ${w}</option>`).join('')}</select>
+      <button class="btn" data-act="restart-set">Restart</button></div>
     <h3>On this device</h3>
     <label class="check"><input type="checkbox" data-set="keepAwake" ${settings.keepAwake ? 'checked' : ''}><span>Keep the screen awake${'wakeLock' in navigator ? '' : ' (not supported in this browser)'}</span></label>
     <label class="check"><input type="checkbox" data-set="autoRest" ${settings.autoRest ? 'checked' : ''}><span>Start the rest timer when I tick a set</span></label>
@@ -907,6 +964,8 @@ $('#optBody').addEventListener('click', e => {
     data.yogaLink = { url: u, t: now() }; persist(); render(); m.textContent = u ? 'Saved.' : 'Removed; the default is used.';
   }
   else if (act === 'app-update') appUpdate();
+  else if (act === 'restart-set') { setRestart($('#rsDate').value, +$('#rsWeek').value); render(); renderOptions(); }
+  else if (act === 'restart-cancel') { setRestart(''); render(); renderOptions(); }
   else if (act === 'snd-test') sound(b.dataset.v, true);
   else if (act === 'snd-reset') { delete sounds[b.dataset.v]; soundStore(b.dataset.v, null).catch(() => {}); soundMsg = 'Back to the default.'; renderSounds(); }
 });
@@ -996,6 +1055,7 @@ function blockHtml(b, s, editable) {
     ${complete ? `<button class="blockhead" data-act="toggle-block" data-i="${b.i}" aria-expanded="${!folded}">${title}<span class="small muted">${folded ? 'show' : 'hide'}</span></button>`
       : `<div class="blockhead">${title}<span class="small muted">${b.sets > 1 ? done + ' of ' + b.sets + ' sets' : ''}</span></div>`}
     ${folded ? '' : b.items.map(exRow).join('')}
+    ${editable && (b.id === 'warmup' || b.id === 'warmupKb') && !folded ? `<button class="linkish small" data-act="kb-warm">${b.id === 'warmupKb' ? 'Use the warm-up without kettlebell' : 'Use the kettlebell warm-up (4–8 kg)'}</button>` : ''}
     ${test}
     <div class="spread" style="margin:8px 0"><div class="circles">${circles}</div>
       ${b.lib.load ? `<input class="short" placeholder="kg used" data-field="weight" data-i="${b.i}" value="${esc((s && s.weights && s.weights[b.i]) || '')}" aria-label="Weight used for ${esc(b.lib.name)}">` : ''}</div>
@@ -1004,7 +1064,7 @@ function blockHtml(b, s, editable) {
 }
 function sessionCard(date, di) {
   const { day, wi } = di, s = sess(date);
-  const head = `<h2 style="margin-bottom:0">🏋️ ${esc(day.title)}</h2><p class="small muted" style="margin:0 0 8px">about ${day.minutes} min${day.optional ? ' · optional' : ''}${day.movedFrom ? ` · moved from ${DAYNAMES[day.movedFrom]}` : ''}</p>`;
+  const head = `<h2 style="margin-bottom:0">🏋️ ${esc(day.title)}</h2><p class="small muted" style="margin:0 0 8px">about ${s && s.short ? Math.round(day.minutes / 2) + ' min (half time)' : day.minutes + ' min'}${day.optional ? ' · optional' : ''}${day.movedFrom ? ` · moved from ${DAYNAMES[day.movedFrom]}` : ''}</p>`;
   if (day.optional && wi.light) return `<div class="card k-work">${head}<p class="muted">Dropped this week: with a midweek game or double-header the optional session is rest.</p></div>`;
   const r = s && s.readiness;
   const pick = `<p class="small muted" style="margin:4px 0">Readiness check: how do you feel?</p>
@@ -1018,12 +1078,14 @@ function sessionCard(date, di) {
   if (r === 'unwell') return `<div class="card k-work">${head}${pick}<div class="note"><b>Rest day.</b> Fever, body aches, chest symptoms or feeling properly unwell means no training.
     Rest, drink, sleep. Restart with the light version once you have felt normal for a full day; after a fever, wait two to three days.</div></div>`;
   const light = wi.light || r === 'light';
-  const blocks = sessionBlocks(day, light);
+  const blocks = sessionBlocks(day, light, !!s.short);
   const wantStep = wi.week.achillesStep || 1, step = achStep();
   const stepNote = wantStep > step ? `<div class="note">This week is written for Achilles step ${wantStep}; you are on step ${step}, so harder drills show an easier version.
       If the Achilles has been calm for a week (3/10 or less, not worse the next morning): <button class="linkish" data-act="step" data-v="${step + 1}">move up to step ${step + 1}</button></div>` : '';
   const done = s.status === 'done';
+  const half = `<div class="row" style="margin:8px 0 0"><button class="btn${s.short ? ' on' : ''}" data-act="short" aria-pressed="${!!s.short}">⏱ ${s.short ? 'Half time: on' : 'Half time'}</button><span class="small muted">${s.short ? 'Half the sets of every block.' : 'Short on time? Do half the sets.'}</span></div>`;
   return `<div class="card k-work">${head}${pick}
+    ${half}
     ${light ? `<div class="note"><b>Light version</b>: about half the sets, no accelerations or intervals.${wi.light ? ' (Game week.)' : ''}</div>` : ''}
     ${stepNote}
     ${(() => { const total = blocks.reduce((n, b) => n + b.sets, 0), dn = blocks.reduce((n, b) => n + Math.min(b.sets, (s.ticks && s.ticks[b.i]) || 0), 0);
@@ -1090,7 +1152,7 @@ function timersCard() {
 function renderToday() {
   const date = viewDate, di = dayInfo(date), { wi, type } = di, isToday = date === todayIso();
   const wk = wi.pre
-    ? `<p class="muted" style="margin:2px 0 0">The plan starts on ${fmtDate(PLAN.startDate, true)}. Until then: rest up, physio core, optional yoga.</p>`
+    ? `<p class="muted" style="margin:2px 0 0">${startText(wi)} Until then: rest up, physio core, optional yoga.</p>`
     : `<p style="margin:2px 0 0"><b>Week ${wi.n}${wi.repeatOf ? ` (repeats week ${wi.repeatOf})` : ''} · ${esc(wi.week.title)}</b>${wi.light ? ' <span class="tag w">light: game week</span>' : ''}</p>
        <p class="small muted" style="margin:2px 0 0">${esc(wi.week.purpose)}</p>`;
   let main = '';
@@ -1120,7 +1182,7 @@ function renderToday() {
   return `<div class="card top"><div class="spread"><div><div class="eyebrow">${isToday ? 'Today' : '<button class="linkish" data-act="day" data-v="0">← Back to today</button>'}</div><h2>${fmtDate(date, true)}</h2></div>
       <span class="row"><button class="btn navbtn" data-act="day" data-v="-7" aria-label="Previous week">‹</button><button class="btn navbtn" data-act="day" data-v="7" aria-label="Next week">›</button></span></div>
       <div class="strip">${strip}</div><p class="legend">Done: 🏋️ workout · 🧘 yoga · <span class="c">✚</span> physio core</p>${wk}</div>
-    ${isToday ? planCard() : ''}
+    ${isToday ? restartCard() + planCard() : ''}
     <div class="cols"><div>${main}${evalNote}${showYoga ? yogaCard(date, type) : ''}${type === 'session' ? timersCard() : ''}</div>
     <div>${coreCard(date)}${achillesCard(date, type)}${type === 'session' ? '' : timersCard()}</div></div>`;
 }
@@ -1171,11 +1233,11 @@ function renderWeek() {
   const overview = PLAN.weeks.map(w => `<tr><td><b>${w.n}</b></td><td><b>${esc(w.title)}</b>${w.outline ? ' <span class="tag">outline</span>' : ''}<br><span class="small muted">${esc(w.purpose)}</span><br>
       <span class="small">${DAYKEYS.filter(k => w.days[k] && w.days[k].blocks).map(k => `${k[0].toUpperCase() + k.slice(1)} ${w.days[k].minutes} min${w.days[k].optional ? ' (opt.)' : ''}`).join(' · ')}</span></td></tr>`).join('');
   const lib = Object.entries(PLAN.blocks).map(([id, b]) => `<details><summary>${esc(b.name)}${b.extra ? ' <span class="tag">extra</span>' : ''}</summary>${b.items.map(exRow).join('')}</details>`).join('');
-  return `<div class="card top"><div class="spread"><h2>${wi.pre ? 'Before the plan' : `Week ${wi.n}${wi.repeatOf ? ` (repeats week ${wi.repeatOf})` : ''}`}</h2>
+  return `<div class="card top"><div class="spread"><h2>${wi.pre ? (wi.restart ? 'Break' : 'Before the plan') : `Week ${wi.n}${wi.repeatOf ? ` (repeats week ${wi.repeatOf})` : ''}`}</h2>
       <span class="row"><button class="btn" data-act="week" data-v="-7" aria-label="Previous week">‹</button><button class="btn" data-act="week" data-v="7" aria-label="Next week">›</button></span></div>
     <p class="small muted" style="margin:0">${fmtDate(mon)} – ${fmtDate(addDays(mon, 6))}${wi.week ? ' · ' + esc(wi.week.title) : ''}</p>
     ${wi.week ? `<p class="small" style="margin:6px 0">${esc(wi.week.purpose)}</p>
-    <label class="check"><input type="checkbox" data-act="week-light" data-v="${mon}" ${wi.light ? 'checked' : ''}><span>Midweek game / double-header: use the lighter week${wi.lightAuto ? ' <span class="tag w">set from your calendar</span>' : ''}</span></label>` : `<p class="small">The plan starts on ${fmtDate(PLAN.startDate, true)}.</p>`}
+    <label class="check"><input type="checkbox" data-act="week-light" data-v="${mon}" ${wi.light ? 'checked' : ''}><span>Midweek game / double-header: use the lighter week${wi.lightAuto ? ' <span class="tag w">set from your calendar</span>' : ''}</span></label>` : `<p class="small">${startText(wi)}</p>`}
     ${rows}
     ${isMoved(mon) ? `<p class="small" style="margin:8px 0 0">Workouts moved this week. <button class="linkish" data-act="move-reset" data-v="${mon}">Undo all moves</button></p>` : ''}
     <p class="small muted" style="margin:10px 0 0">Physio core on ${coreDays} of 7 days this week.</p></div>
@@ -1458,6 +1520,10 @@ view.addEventListener('click', async e => {
     case 'toggle-block': { const k = date + ':' + b.dataset.i; openBlocks.has(k) ? openBlocks.delete(k) : openBlocks.add(k); break; }
     case 'finish': touchSession(date, s => { s.status = s.status === 'done' ? null : 'done'; if (s.status) sound('session'); }); break;
     case 'move': return openMove(v);
+    case 'short': touchSession(date, s => { s.short = !s.short; }); break;
+    case 'kb-warm': data.kbWarm = { on: !(data.kbWarm && data.kbWarm.on), t: now() }; persist(); break;
+    case 'restart': setRestart(v, +b.dataset.w || 1); break;
+    case 'restart-later': settings.restartAsked = mondayOf(todayIso()); saveSettings(); break;
     case 'move-reset': resetMoves(v); break;
     case 'plan-ok': data.planned[v] = { t: now() }; persist(); break;
     case 'skip': touchSession(date, s => { s.status = s.status === 'skipped' ? null : 'skipped'; }); break;
@@ -1587,10 +1653,10 @@ window.Workout = { setAccount, cloudReady() { account.available = true; renderAc
   mergeData, parseKeep, parseICS, exportJSON, importJSON, getData: () => data };
 
 /* ================= Start ================= */
-applyTheme(); render(); renderAccount(); wakeLockSync(); refreshGames(false);
+applyTheme(); autoCarry(); render(); renderAccount(); wakeLockSync(); refreshGames(false);
 // A new day while the app stays open: follow the calendar.
 let lastToday = todayIso();
-setInterval(() => { const t = todayIso(); if (t !== lastToday) { if (viewDate === lastToday) viewDate = t; lastToday = t; render(); } }, 60000);
+setInterval(() => { const t = todayIso(); if (t !== lastToday) { if (viewDate === lastToday) viewDate = t; lastToday = t; autoCarry(); render(); } }, 60000);
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);   // no caching while developing, unless ?sw=1
