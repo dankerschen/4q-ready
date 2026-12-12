@@ -74,6 +74,10 @@ Open `index.html` and edit the `PLAN` object:
 - `weeks`: the week grid. Each day lists `{ block, sets, note }`; `sets` is the number of circles.
 - After the last week the app repeats weeks from `repeatFrom`.
 
+Blocks with a "kg used" box show **Last time** (the weight and date you last entered for that block, with "Use" to copy it). **Session done** opens a short summary: sets, weights against last time, the Achilles to log tomorrow morning. **Progress** has trend charts (max tests, the weekly Achilles score, physio core days, kg per block) and **monthly reports**; on Today a card offers last month's report once. The **rest timer** has −15/+15 and counts the time over in red after the end; rest and interval timers come back if the phone closes the app.
+
+**Options → Pause the plan** stops workouts and the carry-over until you resume (physio core, yoga and game days go on); Resume restarts the plan the next Monday at the week you paused in. After 10 days without a finished workout, a "Welcome back" card offers: ease back in (the week you stopped in, as the light version), start again at week 1, pause, or carry on.
+
 After a break, **Options → Restart the plan** (or the "Welcome back" card) restarts the plan on a chosen Monday at a chosen week; the weeks until then count as a break. A workout of the current week that was not started moves by itself to the next free day of that week (optional workouts are dropped instead). Each workout has a "Half time" switch (half the sets of every block), and the warm-up can be switched to a light kettlebell version.
 
 Workouts can be moved to another day of the same week ("Move" on the Today screen or in the Week view; two workouts swap). On Sunday from noon the Today screen asks you to plan the coming week; add `?plan=1` to the address to see that card any day.

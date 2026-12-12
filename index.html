@@ -79,6 +79,7 @@ nav button span{display:block;font-size:20px;line-height:1.2}
 #restBar[hidden]{display:none} [hidden]{display:none!important}
 #restBar b{font-size:26px;font-variant-numeric:tabular-nums;flex:1}
 #restBar .btn{min-height:40px}
+#restBar.over{background:var(--bad);color:#fff}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:18px;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 40px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #optDlg[open],#acctDlg[open],#infoDlg[open]{display:flex;flex-direction:column;overflow:hidden}
 #optBody,#acctBody,#infoBody{overflow-x:hidden;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -94,6 +95,16 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .wkrow.today .d{color:var(--accent);font-weight:700}
 .wkline{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)} .wkline .wkrow{border-top:0;flex:1;min-width:0}
 .mvbtn{min-height:36px;padding:4px 10px;font-size:14px}
+.choices{display:flex;flex-direction:column;gap:6px} .choices .btn{text-align:left}
+.chart{width:100%;height:auto;display:block;margin:4px 0 2px}
+.chart .cg{stroke:var(--line);stroke-width:1} .chart .cref{stroke:var(--bad);stroke-width:1;stroke-dasharray:4 4;opacity:.7}
+.chart .ct{font-size:10px;fill:var(--muted)} .chart .cv{font-size:11px;font-weight:700}
+.legend span{display:inline-flex;align-items:center;gap:4px;margin-right:10px} .legend span i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.mbars{display:flex;gap:10px;align-items:flex-end;height:90px;margin:4px 0}
+.mbars>div{flex:1;display:flex;flex-direction:column;align-items:center;height:100%} .mbars span{font-size:11px;color:var(--muted)}
+.mbars .pair{flex:1;width:100%;display:flex;gap:3px;align-items:flex-end;justify-content:center}
+.mbars i{width:40%;border-radius:3px 3px 0 0} .mbars i.w{background:var(--accent)} .mbars i.c{background:var(--k-core)}
+.lastload{margin:4px 0 0;color:var(--muted)}
 .planrow{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0;min-height:48px}
 .planrow .d{font-size:14px;color:var(--muted)}
 .mvday{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;margin:0 0 6px}
@@ -206,8 +217,9 @@ main{padding-top:14px} .card{box-shadow:0 1px 2px rgba(60,30,0,.04)}
 <main id="view"></main>
 
 <div id="restBar" hidden>
-  <span class="small">Rest</span><b id="restLeft">0:45</b>
-  <button class="btn" data-act="rest-add">+15 s</button>
+  <span class="small" id="restLab">Rest</span><b id="restLeft">0:45</b>
+  <button class="btn" data-act="rest-sub" aria-label="15 seconds less">−15</button>
+  <button class="btn" data-act="rest-add" aria-label="15 seconds more">+15</button>
   <button class="btn" data-act="rest-stop">Stop</button>
 </div>
 
@@ -254,7 +266,7 @@ main{padding-top:14px} .card{box-shadow:0 1px 2px rgba(60,30,0,.04)}
             Days not listed are off days. type: 'game' | 'recovery'. optional: true = optional third session.
    After the last week the app repeats weeks from `repeatFrom` until you add more weeks.
    ===================================================================================== */
-const APP_VERSION = "v16";   // keep the same as VERSION in sw.js
+const APP_VERSION = "v17";   // keep the same as VERSION in sw.js
 const PLAN = {
   startDate: '2026-11-16',            // Monday of week 1
   repeatFrom: 5,                      // after the last week, cycle weeks 5…8
@@ -601,7 +613,7 @@ function mergeData(a, b) {
   ['sessions', 'core', 'yoga', 'pain', 'tests', 'weekFlags', 'ivPresets', 'moves', 'planned'].forEach(k => out[k] = mergeMap(a[k], b[k]));
   out.achilles = newer(a.achilles, b.achilles);
   const yl = newer(a.yogaLink, b.yogaLink); if (yl) out.yogaLink = yl;
-  ['gameCal', 'restart', 'kbWarm'].forEach(k => { const x = newer(a[k], b[k]); if (x) out[k] = x; });
+  ['gameCal', 'restart', 'kbWarm', 'pause'].forEach(k => { const x = newer(a[k], b[k]); if (x) out[k] = x; });
   // Physio lists: the newest "current" stays current, every other list ends up in the archive (once).
   const cur = newer(a.physio.current, b.physio.current);
   const byId = {};
@@ -729,6 +741,7 @@ function dayInfo(dateIso) {
   const k = dayKey(dateIso), src = (wi.week && layoutOf(wi.id)[k]) || k;   // a workout you moved shows on its new day
   let day = (wi.week && wi.week.days[src]) || { type: 'off' }, evals = [];
   if (src !== k && day.blocks) day = { ...day, movedFrom: src };
+  if (pausedOn(dateIso) && day.type !== 'game') day = { type: 'off', paused: true };   // plan paused: no workouts, games still show
   if (calActive()) {            // game days come from the calendar instead of the plan's fixed Saturday
     const all = gamesOn(dateIso), g = all.filter(x => !x.eval);
     evals = all.filter(x => x.eval);   // referee evaluations: you supervise, so the day stays a normal training day
@@ -791,6 +804,7 @@ const startText = wi => wi.restart ? `The plan restarts on ${fmtDate(wi.restart.
    free day from today on, inside the same week. Optional workouts are not carried: missed means dropped. */
 function autoCarry() {
   const today = todayIso(), mon = mondayOf(today);
+  if (pausedOn(today)) return;
   if (!weekInfo(today).week) return;
   let changed = false;
   DAYKEYS.forEach((k, i) => {
@@ -803,21 +817,50 @@ function autoCarry() {
   });
   if (changed) persist();
 }
-/* After two weeks or more without a finished workout, offer to restart the plan next Monday. */
+/* ---------- Pause the plan: no workouts, no carry-over, no Sunday planning; physio core, yoga and games go on.
+   data.pause = { since, week, t }: week is the plan week you were in, where Resume picks up again. ---------- */
+const pauseOn = () => !!(data.pause && data.pause.since);
+const pausedOn = d => pauseOn() && d >= data.pause.since;
+function setPause() {
+  const t = todayIso(), wi = weekInfo(t);
+  const week = wi.restart ? (wi.restart.week || 1) : wi.week ? wi.n : 1;
+  data.pause = { since: t, week, t: now() };
+  if (data.restart && data.restart.start) data.restart = { start: '', t: now() };   // a pending restart is replaced by the pause
+  persist();
+}
+/* Resume on the next Monday at the week you paused in (or at week 1); the paused weeks count as a break. */
+function resumePlan(week) {
+  const p = data.pause, next = addDays(mondayOf(todayIso()), 7);
+  setRestart(next, week || p.week || 1, mondayOf(p.since));
+  data.pause = { since: '', t: now() }; persist();
+}
+function pauseCard() {
+  if (!pauseOn()) return '';
+  const p = data.pause, next = addDays(mondayOf(todayIso()), 7), w = p.week || 1;
+  return `<div class="card k-work"><h2>⏸ Plan paused</h2>
+    <p class="small muted" style="margin:0 0 8px">Since ${fmtDate(p.since, true)}. No workouts are planned and nothing is carried over. Physio core and yoga keep going, and game days still show.</p>
+    <div class="row"><button class="btn primary" data-act="resume" data-w="${w}">Resume ${fmtDate(next)} at week ${w}</button>${w > 1 ? `<button class="btn" data-act="resume" data-w="1">Resume at week 1</button>` : ''}</div></div>`;
+}
+/* After 10 days or more without a finished workout: welcome back, with four ways on. Up to 20 days, easing back in
+   (the week you stopped in, as the light version) comes first; after longer, starting again at week 1 does. */
 function restartCard() {
   const t = todayIso(), wi = weekInfo(t);
-  if (wi.pre || settings.restartAsked === mondayOf(t)) return '';
+  if (pauseOn() || wi.pre || settings.restartAsked === mondayOf(t)) return '';
   const last = Object.keys(data.sessions).filter(d => d <= t && data.sessions[d].status === 'done').sort().pop();
   const since = [last, PLAN.startDate, data.restart && data.restart.start].filter(Boolean).sort().pop();
   const days = Math.round((parseDate(t) - parseDate(since)) / 864e5);
-  if (days < 14) return '';
-  const next = addDays(mondayOf(t), 7);
+  if (days < 10) return '';
+  const next = addDays(mondayOf(t), 7), lastWi = last ? weekInfo(last) : null, back = lastWi && lastWi.week ? lastWi.n : 1;
+  const ease = `<button class="btn${days <= 20 ? ' primary' : ''}" data-act="ease-back" data-v="${next}" data-w="${back}">Ease back in: week ${back}, light version</button>`;
+  const restart = `<button class="btn${days > 20 ? ' primary' : ''}" data-act="restart" data-v="${next}" data-w="1">Start again at week 1</button>`;
   return `<div class="card k-work"><h2>👋 Welcome back</h2>
-    <p class="small muted" style="margin:0 0 8px">${last ? `Last finished workout: ${fmtDate(last, true)}.` : 'No finished workout yet.'} After a break, the safe way back for the Achilles is to start again at week 1. Your history stays.</p>
-    <div class="row"><button class="btn primary" data-act="restart" data-v="${next}" data-w="1">Restart ${fmtDate(next)} at week 1</button><button class="btn" data-act="restart-later">Not now</button></div>
-    <p class="small muted" style="margin:6px 0 0">Another date or week: Options (☰) → Restart the plan.</p></div>`;
+    <p class="small muted" style="margin:0 0 8px">${days} days ${last ? `since your last finished workout (${fmtDate(last)})` : 'without a finished workout'}. Both choices start on ${fmtDate(next, true)}; until then, rest up, physio core and yoga.</p>
+    <div class="choices">${days <= 20 ? ease + restart : restart + ease}
+      <button class="btn" data-act="pause">Pause the plan</button>
+      <button class="btn" data-act="restart-later">Carry on as planned</button></div>
+    <p class="small muted" style="margin:6px 0 0">${days <= 20 ? 'After a short break, repeating the week you stopped in, lighter, is enough.' : 'After a longer break, week 1 is the safe way back for the Achilles.'} Your history stays.</p></div>`;
 }
-function setRestart(start, week) { data.restart = start ? { start, week: week || 1, from: mondayOf(todayIso()), t: now() } : { start: '', t: now() }; persist(); }
+function setRestart(start, week, from) { data.restart = start ? { start, week: week || 1, from: from || mondayOf(todayIso()), t: now() } : { start: '', t: now() }; persist(); }
 const achStep = () => Math.min(4, Math.max(1, (data.achilles && data.achilles.step) || 1));
 /* The blocks to show for a session: full or light version, with Achilles-gated drills swapped for their fallback. */
 function sessionBlocks(day, light, short) {
@@ -929,6 +972,9 @@ function renderOptions() {
     <p class="small muted" style="margin:4px 0 8px">Share a practice or preset from Down Dog, copy the link and paste it here. The yoga button then opens the app on that practice. Leave empty for the default.</p>
     <div class="row" style="flex-wrap:nowrap"><input id="optYoga" type="url" inputmode="url" placeholder="https://www.downdogapp.com/share/…" value="${esc((data.yogaLink && data.yogaLink.url) || '')}" aria-label="Down Dog link"><button class="btn" data-act="yoga-save">Save</button></div>
     <p class="small" id="optYogaMsg" style="margin:4px 0 0"></p>
+    <h3>Pause the plan</h3>
+    <p class="small muted" style="margin:4px 0 8px">For busy weeks: no workouts and nothing carried over until you resume. Physio core, yoga and game days go on.</p>
+    ${pauseOn() ? `<p class="small" style="margin:0 0 8px">Paused since ${fmtDate(data.pause.since, true)}.</p><div class="row"><button class="btn primary" data-act="resume" data-w="${data.pause.week || 1}">Resume next Monday at week ${data.pause.week || 1}</button></div>` : '<div class="row"><button class="btn" data-act="pause">Pause from today</button></div>'}
     <h3>Restart the plan</h3>
     <p class="small muted" style="margin:4px 0 8px">After a break, start again from an earlier week on a Monday of your choice. Your history stays; the weeks until then count as a break.</p>
     ${data.restart && data.restart.start ? `<p class="small" style="margin:0 0 8px">Set: restart on ${fmtDate(data.restart.start, true)} at week ${data.restart.week || 1}. <button class="linkish" data-act="restart-cancel">Cancel restart</button></p>` : ''}
@@ -965,6 +1011,8 @@ $('#optBody').addEventListener('click', e => {
   }
   else if (act === 'app-update') appUpdate();
   else if (act === 'restart-set') { setRestart($('#rsDate').value, +$('#rsWeek').value); render(); renderOptions(); }
+  else if (act === 'pause') { setPause(); render(); renderOptions(); }
+  else if (act === 'resume') { resumePlan(+b.dataset.w); render(); renderOptions(); }
   else if (act === 'restart-cancel') { setRestart(''); render(); renderOptions(); }
   else if (act === 'snd-test') sound(b.dataset.v, true);
   else if (act === 'snd-reset') { delete sounds[b.dataset.v]; soundStore(b.dataset.v, null).catch(() => {}); soundMsg = 'Back to the default.'; renderSounds(); }
@@ -1044,6 +1092,8 @@ const scoreRow = (date, field, label) => {
 };
 function blockHtml(b, s, editable) {
   const done = (s && s.ticks && s.ticks[b.i]) || 0;
+  const last = b.lib.load && editable ? lastLoad(b.id, viewDate) : null, typed = s && s.weights && s.weights[b.i];
+  const lastLine = last ? `<p class="small lastload">Last time: <b>${esc(last.kg)}</b> on ${fmtDate(last.d)}${last.full ? ' · all sets done: try a little more if it felt easy' : ''}${typed ? '' : ` <button class="linkish" data-act="use-last" data-i="${b.i}" data-v="${esc(last.kg)}">Use ${esc(last.kg)}</button>`}</p>` : '';
   const circles = Array.from({ length: b.sets }, (_, k) =>
     `<button class="circle${k < done ? ' on' : ''}" ${editable ? `data-act="tick" data-i="${b.i}" data-k="${k}"` : 'disabled'} aria-label="${esc(b.lib.name)} set ${k + 1}"></button>`).join('');
   const test = b.lib.test ? (() => { const t = data.tests[viewDate] || {}; return `<div class="row" style="margin:8px 0">
@@ -1057,8 +1107,9 @@ function blockHtml(b, s, editable) {
     ${folded ? '' : b.items.map(exRow).join('')}
     ${editable && (b.id === 'warmup' || b.id === 'warmupKb') && !folded ? `<button class="linkish small" data-act="kb-warm">${b.id === 'warmupKb' ? 'Use the warm-up without kettlebell' : 'Use the kettlebell warm-up (4–8 kg)'}</button>` : ''}
     ${test}
+    ${folded ? '' : lastLine}
     <div class="spread" style="margin:8px 0"><div class="circles">${circles}</div>
-      ${b.lib.load ? `<input class="short" placeholder="kg used" data-field="weight" data-i="${b.i}" value="${esc((s && s.weights && s.weights[b.i]) || '')}" aria-label="Weight used for ${esc(b.lib.name)}">` : ''}</div>
+      ${b.lib.load ? `<input class="short" placeholder="${last ? esc(last.kg) : 'kg used'}" data-field="weight" data-i="${b.i}" value="${esc((s && s.weights && s.weights[b.i]) || '')}" aria-label="Weight used for ${esc(b.lib.name)}">` : ''}</div>
     ${b.lib.interval ? `<button class="btn" data-act="interval" data-work="${b.lib.interval.work}" data-rest="${b.lib.interval.rest}" data-rounds="${b.lib.interval.rounds}">Interval timer: ${b.lib.interval.rounds} × ${b.lib.interval.work} s / ${b.lib.interval.rest} s</button>` : ''}
   </div>`;
 }
@@ -1151,7 +1202,8 @@ function timersCard() {
 }
 function renderToday() {
   const date = viewDate, di = dayInfo(date), { wi, type } = di, isToday = date === todayIso();
-  const wk = wi.pre
+  const wk = pausedOn(date) ? `<p class="muted" style="margin:2px 0 0">Plan paused since ${fmtDate(data.pause.since)}. Physio core and yoga keep going.</p>`
+    : wi.pre
     ? `<p class="muted" style="margin:2px 0 0">${startText(wi)} Until then: rest up, physio core, optional yoga.</p>`
     : `<p style="margin:2px 0 0"><b>Week ${wi.n}${wi.repeatOf ? ` (repeats week ${wi.repeatOf})` : ''} · ${esc(wi.week.title)}</b>${wi.light ? ' <span class="tag w">light: game week</span>' : ''}</p>
        <p class="small muted" style="margin:2px 0 0">${esc(wi.week.purpose)}</p>`;
@@ -1182,7 +1234,7 @@ function renderToday() {
   return `<div class="card top"><div class="spread"><div><div class="eyebrow">${isToday ? 'Today' : '<button class="linkish" data-act="day" data-v="0">← Back to today</button>'}</div><h2>${fmtDate(date, true)}</h2></div>
       <span class="row"><button class="btn navbtn" data-act="day" data-v="-7" aria-label="Previous week">‹</button><button class="btn navbtn" data-act="day" data-v="7" aria-label="Next week">›</button></span></div>
       <div class="strip">${strip}</div><p class="legend">Done: 🏋️ workout · 🧘 yoga · <span class="c">✚</span> physio core</p>${wk}</div>
-    ${isToday ? restartCard() + planCard() : ''}
+    ${isToday ? pauseCard() + restartCard() + planCard() + reportCard() : ''}
     <div class="cols"><div>${main}${evalNote}${showYoga ? yogaCard(date, type) : ''}${type === 'session' ? timersCard() : ''}</div>
     <div>${coreCard(date)}${achillesCard(date, type)}${type === 'session' ? '' : timersCard()}</div></div>`;
 }
@@ -1190,6 +1242,7 @@ function renderToday() {
 /* Sunday from noon: ask to plan the coming week, once per week, until you confirm it. (?plan=1 shows it any time.) */
 function planCard() {
   const t = todayIso(), q = new URLSearchParams(location.search);
+  if (pauseOn()) return '';
   if (!q.has('plan') && (dayKey(t) !== 'sun' || new Date().getHours() < 12)) return '';
   const mon = addDays(mondayOf(t), 7), wi = weekInfo(mon);
   if (!wi.week || data.planned[mon]) return '';
@@ -1273,6 +1326,132 @@ function renderPhysio() {
       <p class="small muted" style="margin:0">The core work inside the sessions is kept simple (dead bug, side plank, carries, press-out hold) so it adds to the physio list without replacing it. If the physio gives you one of these same drills, do the physio’s version and skip the duplicate in the session.</p></div>`;
 }
 
+/* ================= History helpers: last load, trends, monthly report ================= */
+/* The blocks a logged day actually showed (light version, half time, kettlebell warm-up as they were set). */
+function blocksOn(d) {
+  const di = dayInfo(d), s = data.sessions[d];
+  if (!di.day.blocks) return [];
+  return sessionBlocks(di.day, di.wi.light || (s && s.readiness === 'light'), !!(s && s.short));
+}
+const kgOf = v => { const m = String(v || '').replace(',', '.').match(/\d+(\.\d+)?/); return m ? +m[0] : null; };
+/* The last weight logged for a block before a date: { d, kg, full } (full: every set was ticked that day). */
+function lastLoad(blockId, before) {
+  const ds = Object.keys(data.sessions).filter(d => d < before).sort().reverse();
+  for (const d of ds) {
+    const s = data.sessions[d], w = s.weights || {};
+    if (!Object.values(w).some(Boolean)) continue;
+    const b = blocksOn(d).find(x => x.id === blockId && w[x.i]);
+    if (b) return { d, kg: w[b.i], full: ((s.ticks && s.ticks[b.i]) || 0) >= b.sets };
+  }
+  return null;
+}
+/* Every logged weight per block, oldest first: { blockId: [{ x: date, y: kg }] }. */
+function loadSeries() {
+  const out = {};
+  Object.keys(data.sessions).sort().forEach(d => {
+    const w = data.sessions[d].weights || {};
+    if (!Object.values(w).some(Boolean)) return;
+    blocksOn(d).forEach(b => { const kg = kgOf(w[b.i]); if (kg != null) (out[b.id] = out[b.id] || []).push({ x: d, y: kg }); });
+  });
+  return out;
+}
+const worstPain = d => { const p = data.pain[d]; if (!p) return null; const v = ['morning', 'pre', 'post'].map(k => p[k]).filter(x => x != null); return v.length ? Math.max(...v) : null; };
+/* A small line chart as SVG. series: [{ name, colour, points: [{ x: 'YYYY-MM-DD', y }] }]; opts: { max, line (a reference value), unit }. */
+function lineChart(series, opts = {}) {
+  const pts = series.flatMap(s => s.points);
+  if (pts.length < 2) return '<p class="small muted" style="margin:4px 0">Log it at least twice to see a trend.</p>';
+  const W = 320, H = 130, L = 30, R = 10, T = 12, B = 22;
+  const xs = pts.map(p => parseDate(p.x).getTime()), x0 = Math.min(...xs), x1 = Math.max(...xs) || x0 + 1;
+  const top = opts.max != null ? opts.max : Math.max(1, ...pts.map(p => p.y)) * 1.15;
+  const X = d => L + (x1 === x0 ? (W - L - R) / 2 : (parseDate(d).getTime() - x0) / (x1 - x0) * (W - L - R));
+  const Y = v => T + (1 - v / top) * (H - T - B);
+  const grid = [0, top / 2, top].map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="cg"/><text x="${L - 4}" y="${Y(v) + 3}" class="ct" text-anchor="end">${Math.round(v)}</text>`).join('');
+  const ref = opts.line != null ? `<line x1="${L}" x2="${W - R}" y1="${Y(opts.line)}" y2="${Y(opts.line)}" class="cref"/>` : '';
+  const lines = series.map(s => {
+    const p = s.points; if (!p.length) return '';
+    const last = p[p.length - 1];
+    return `<polyline fill="none" stroke="${s.colour}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${p.map(q => X(q.x).toFixed(1) + ',' + Y(q.y).toFixed(1)).join(' ')}"/>
+      ${p.map(q => `<circle cx="${X(q.x).toFixed(1)}" cy="${Y(q.y).toFixed(1)}" r="3" fill="${s.colour}"><title>${fmtDate(q.x)}: ${q.y}${opts.unit || ''}</title></circle>`).join('')}
+      <text x="${Math.min(X(last.x), W - R - 2)}" y="${Y(last.y) - 7}" class="ct cv" text-anchor="end" fill="${s.colour}">${last.y}${opts.unit || ''}</text>`;
+  }).join('');
+  const fmtX = d => parseDate(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const legend = series.length > 1 ? `<div class="legend">${series.map(s => `<span><i style="background:${s.colour}"></i>${esc(s.name)}</span>`).join('')}</div>` : '';
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s => s.name).join(', '))}">${grid}${ref}${lines}
+    <text x="${L}" y="${H - 6}" class="ct">${fmtX(iso(new Date(x0)))}</text><text x="${W - R}" y="${H - 6}" class="ct" text-anchor="end">${fmtX(iso(new Date(x1)))}</text></svg>${legend}`;
+}
+function trendsCard() {
+  const today = todayIso();
+  const tests = Object.entries(data.tests).sort((a, b) => a[0].localeCompare(b[0]));
+  const pull = tests.filter(([, t]) => t.pullups != null).map(([d, t]) => ({ x: d, y: +t.pullups }));
+  const push = tests.filter(([, t]) => t.pushups != null).map(([d, t]) => ({ x: d, y: +t.pushups }));
+  const mons = Array.from({ length: 12 }, (_, i) => addDays(mondayOf(today), -7 * (11 - i)));
+  const painW = mons.map(m => { const v = DAYKEYS.map((_, i) => worstPain(addDays(m, i))).filter(x => x != null); return v.length ? { x: m, y: Math.max(...v) } : null; }).filter(Boolean);
+  const coreW = mons.filter(m => m <= today && m >= mondayOf(PLAN.startDate)).map(m => ({ x: m, y: DAYKEYS.filter((_, i) => coreOf(addDays(m, i)).rounds > 0).length }));
+  const loads = Object.entries(loadSeries()).filter(([, p]) => p.length >= 2);
+  return `<div class="card"><h2>Trends</h2>
+    <h3>Max tests</h3>${lineChart([{ name: 'Strict pull-ups', colour: 'var(--accent)', points: pull }, { name: 'Push-ups', colour: 'var(--k-yoga)', points: push }])}
+    <h3>Achilles <span class="small muted">worst score per week, 12 weeks · line at 3/10</span></h3>${lineChart([{ name: 'Achilles', colour: 'var(--bad)', points: painW }], { max: 10, line: 3, unit: '/10' })}
+    <h3>Physio core <span class="small muted">days per week</span></h3>${lineChart([{ name: 'Physio core days', colour: 'var(--k-core)', points: coreW }], { max: 7 })}
+    ${loads.length ? loads.map(([id, p]) => `<h3>${esc(PLAN.blocks[id] ? PLAN.blocks[id].name : id)} <span class="small muted">kg used</span></h3>${lineChart([{ name: 'kg', colour: 'var(--accent)', points: p }], { unit: ' kg' })}`).join('')
+      : '<p class="small muted">Kettlebell weights appear here once you have entered "kg used" in a block twice.</p>'}</div>`;
+}
+/* Monthly report: last month against the three before, from what is logged. */
+const ymOf = d => d.slice(0, 7);
+const ymAdd = (ym, n) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
+const ymName = ym => { const [y, m] = ym.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); };
+function monthStats(ym) {
+  const [y, m] = ym.split('-').map(Number), n = new Date(y, m, 0).getDate(), today = todayIso();
+  const ds = Array.from({ length: n }, (_, i) => `${ym}-${pad(i + 1)}`).filter(d => d <= today);
+  const planned = ds.filter(d => { const di = dayInfo(d); return di.type === 'session' && !di.day.optional; }).length;
+  const done = ds.filter(d => data.sessions[d] && data.sessions[d].status === 'done').length;
+  const core = ds.filter(d => coreOf(d).rounds > 0).length, yoga = ds.filter(d => data.yoga[d] && data.yoga[d].done).length;
+  const pain = ds.map(worstPain).filter(x => x != null);
+  const tests = ds.map(d => data.tests[d]).filter(Boolean);
+  const best = k => { const v = tests.map(t => t[k]).filter(x => x != null); return v.length ? Math.max(...v) : null; };
+  return { ym, days: ds.length, planned, done, core, yoga, painAvg: pain.length ? Math.round(pain.reduce((a, b) => a + b, 0) / pain.length * 10) / 10 : null,
+    painMax: pain.length ? Math.max(...pain) : null, painDays: pain.length, pull: best('pullups'), push: best('pushups'),
+    any: done + core + yoga + pain.length + tests.length > 0 };
+}
+function reportHtml(ym) {
+  const r = monthStats(ym), prev = [-3, -2, -1, 0].map(k => monthStats(ymAdd(ym, k)));
+  const max = Math.max(1, ...prev.map(p => Math.max(p.done, p.core)));
+  const bar = (v, cls) => `<i class="${cls}" style="height:${Math.max(3, v / max * 100)}%"></i>`;
+  return `<h2 style="margin-top:0">${ymName(ym)}</h2>
+    <table><tr><td>Workouts</td><td><b>${r.done}</b>${r.planned ? ` of ${r.planned} planned` : ''}</td></tr>
+      <tr><td>Physio core</td><td><b>${r.core}</b> ${r.core === 1 ? "day" : "days"}</td></tr><tr><td>Yoga / mobility</td><td><b>${r.yoga}</b> ${r.yoga === 1 ? "day" : "days"}</td></tr>
+      <tr><td>Achilles</td><td>${r.painDays ? `average <b>${r.painAvg}</b>/10, worst ${r.painMax}/10 (${r.painDays} days logged)` : 'no scores logged'}</td></tr>
+      ${r.pull != null || r.push != null ? `<tr><td>Max test</td><td>${r.pull != null ? `${r.pull} pull-ups` : ''}${r.pull != null && r.push != null ? ' · ' : ''}${r.push != null ? `${r.push} push-ups` : ''}</td></tr>` : ''}</table>
+    <h3 style="margin:12px 0 4px">Against the months before</h3>
+    <div class="mbars">${prev.map(p => `<div><div class="pair">${bar(p.done, 'w')}${bar(p.core, 'c')}</div><span>${ymName(p.ym).slice(0, 3)}</span></div>`).join('')}</div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>workouts</span><span><i style="background:var(--k-core)"></i>physio core days</span></div>
+    <p class="small muted">${r.painMax != null && r.painMax > 5 ? 'The Achilles went above 5/10 this month: worth a word with your physio. ' : ''}A record of what happened, not a score to beat.</p>`;
+}
+/* Shown on Today once a month ends, until you open it. */
+function reportCard() {
+  const ym = ymAdd(ymOf(todayIso()), -1);
+  if (settings.reportSeen === ym || !monthStats(ym).any) return '';
+  return `<div class="card"><div class="spread"><h2>📅 ${ymName(ym).split(' ')[0]} report</h2><button class="btn" data-act="report" data-v="${ym}">Open</button></div>
+    <p class="small muted" style="margin:0">Workouts, physio core, yoga and the Achilles last month.</p></div>`;
+}
+/* After a finished workout: what was done, the loads against last time, and the Achilles to log. */
+function finishSummary(date) {
+  const di = dayInfo(date), s = data.sessions[date] || {}, blocks = blocksOn(date), mon = mondayOf(date);
+  const total = blocks.reduce((n, b) => n + b.sets, 0), done = blocks.reduce((n, b) => n + Math.min(b.sets, (s.ticks && s.ticks[b.i]) || 0), 0);
+  const loads = blocks.filter(b => b.lib.load && s.weights && s.weights[b.i]).map(b => {
+    const last = lastLoad(b.id, date), now = kgOf(s.weights[b.i]), was = last ? kgOf(last.kg) : null;
+    const cmp = was == null || now == null ? '' : now > was ? ` <span class="tag">↑ from ${was}</span>` : now < was ? ` <span class="tag">↓ from ${was}</span>` : ' <span class="small muted">same as last time</span>';
+    return `<li>${esc(b.lib.name)}: <b>${esc(s.weights[b.i])}</b>${cmp}</li>`;
+  }).join('');
+  const wkDone = DAYKEYS.filter((_, i) => { const x = data.sessions[addDays(mon, i)]; return x && x.status === 'done'; }).length;
+  const wkPlanned = DAYKEYS.filter((_, i) => { const t = dayInfo(addDays(mon, i)); return t.type === 'session' && !t.day.optional; }).length;
+  const p = data.pain[date] || {}, c = coreOf(date);
+  return `<h2 style="margin-top:0">✓ ${esc(di.day.title || 'Workout')} done</h2>
+    <p style="margin:0 0 8px"><b>${done}</b> of ${total} sets${s.short ? ' (half time)' : ''} · <b>${wkDone}</b>${wkPlanned ? ` of ${wkPlanned}` : ''} workouts this week</p>
+    ${loads ? `<h3 style="margin:8px 0 4px">Weights</h3><ul style="margin:0;padding-left:20px">${loads}</ul>` : ''}
+    <h3 style="margin:10px 0 4px">Achilles</h3>
+    <p class="small" style="margin:0">${p.post != null ? `After the workout: <b>${p.post}/10</b>${p.pre != null ? ` (before: ${p.pre}/10)` : ''}.` : 'Log how it feels now, under Achilles on the Today screen.'} Tomorrow morning, log the first steps out of bed: that is the score that tells whether this was too much.</p>
+    <p class="small" style="margin:8px 0 0">Physio core today: ${c.rounds ? `<b>${c.rounds}</b> ${c.rounds === 1 ? 'round' : 'rounds'} ✓` : 'not yet'}</p>`;
+}
 function renderLog() {
   const today = todayIso();
   const tests = Object.entries(data.tests).filter(([, t]) => t.pullups != null || t.pushups != null).sort((a, b) => b[0].localeCompare(a[0]));
@@ -1295,7 +1474,9 @@ function renderLog() {
       return `<tr><td>${fmtDate(d)}</td><td><b>${esc(di.day.title || 'Session')}</b> ${s.status === 'done' ? '<span class="pill done">done</span>' : s.status === 'skipped' ? '<span class="pill skip">skipped</span>' : ''}${s.readiness === 'light' ? ' <span class="pill">light</span>' : ''}
         ${w ? `<br><span class="small">${w}</span>` : ''}${s.notes ? `<br><span class="small muted">${esc(s.notes)}</span>` : ''}</td></tr>`; }).join('');
   const step = achStep();
-  return `<div class="card"><h2>Max tests <span class="small muted">every 4 weeks</span></h2>
+  return `${trendsCard()}
+    <div class="card"><h2>Monthly reports</h2><div class="row">${[-1, -2, -3].map(k => ymAdd(ymOf(today), k)).filter(ym => monthStats(ym).any).map(ym => `<button class="btn" data-act="report" data-v="${ym}">${ymName(ym)}</button>`).join('') || '<span class="small muted">The first report appears after a month with something logged.</span>'}</div></div>
+    <div class="card"><h2>Max tests <span class="small muted">every 4 weeks</span></h2>
       <p class="small muted" style="margin:0 0 6px">${esc(PLAN.baseline)}</p>
       ${tests.length ? `<table><tr><th>Date</th><th>Strict pull-ups</th><th>Push-ups</th></tr>${tests.map(([d, t]) => `<tr><td>${fmtDate(d)}</td><td>${t.pullups ?? '–'}</td><td>${t.pushups ?? '–'}</td></tr>`).join('')}</table>` : '<p class="muted small">No test yet. The first one is planned for Thursday of week 4.</p>'}
       <div class="row" style="margin-top:8px"><label class="small">Date<input type="date" id="tDate" value="${today}" style="width:160px"></label>
@@ -1399,17 +1580,42 @@ async function soundChoose(id, file) {
 }
 soundsLoad();
 const mmss = s => `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`;
-const rest = { end: 0, timer: null };
+const rest = { end: 0, timer: null, over: false };
+/* Timers are saved on the device, so a rest or interval timer comes back if the phone closes the app in the background. */
+const saveTimers = () => store('timers', { rest: rest.end || 0, iv: iv.start ? { start: iv.start, work: iv.work, rest: iv.rest, rounds: iv.rounds } : null });
 function restStart(secs) {
   unlockAudio();                                             // unlock audio on this tap
-  rest.end = Date.now() + secs * 1000; clearInterval(rest.timer); rest.timer = setInterval(restTick, 250); restTick();
+  rest.end = Date.now() + secs * 1000; rest.over = false; restRun();
 }
+function restRun() { clearInterval(rest.timer); rest.timer = setInterval(restTick, 250); saveTimers(); restTick(); }
+/* When the rest is over the bar stays and counts the time over (red), so a long rest shows; it goes after 2 minutes or on Done. */
 function restTick() {
   const left = Math.ceil((rest.end - Date.now()) / 1000), bar = $('#restBar');
-  if (left <= 0) { clearInterval(rest.timer); rest.timer = null; bar.hidden = true; if (rest.end) sound('rest'); rest.end = 0; return; }
-  bar.hidden = false; $('#restLeft').textContent = mmss(left);
+  if (left <= 0) {
+    if (!rest.over) { rest.over = true; sound('rest'); }
+    if (-left >= 120) return restStop();
+    bar.hidden = false; bar.classList.add('over'); $('#restLab').textContent = 'Over'; $('#restLeft').textContent = '+' + mmss(-left);
+    $('#restBar [data-act="rest-stop"]').textContent = 'Done'; return;
+  }
+  rest.over = false; bar.hidden = false; bar.classList.remove('over'); $('#restLab').textContent = 'Rest'; $('#restLeft').textContent = mmss(left);
+  $('#restBar [data-act="rest-stop"]').textContent = 'Stop';
 }
-function restStop() { rest.end = 0; clearInterval(rest.timer); rest.timer = null; $('#restBar').hidden = true; }
+function restStop() { rest.end = 0; rest.over = false; clearInterval(rest.timer); rest.timer = null; $('#restBar').hidden = true; saveTimers(); }
+function restAdjust(sec) {
+  if (rest.over) { if (sec < 0) return; rest.end = Date.now() + sec * 1000; rest.over = false; }   // +15 after the end: 15 more seconds of rest
+  else rest.end += sec * 1000;
+  restRun();
+}
+function timersRestore() {
+  const t = load('timers', null), nowMs = Date.now(); if (!t) return;
+  if (t.rest && nowMs < t.rest + 120000) { rest.end = t.rest; rest.over = nowMs >= t.rest; restRun(); }   // no second sound if it already ended
+  const v = t.iv;
+  if (v && v.start && nowMs < v.start + (5 + v.rounds * (v.work + v.rest)) * 1000) {
+    Object.assign(iv, v, { key: '', pid: '' }); ivOpen(v.work, v.rest, v.rounds, '', false);
+    Object.assign(iv, v, { key: '' }); clearInterval(iv.timer); iv.timer = setInterval(ivTick, 200);
+    $('#ivCfg').hidden = true; $('#ivPre').hidden = true; ivTick(); saveTimers();
+  }
+}
 
 const iv = { start: 0, timer: null, key: '', work: 30, rest: 60, rounds: 6, pid: '' };
 const ivPresets = () => Object.values(data.ivPresets || {}).filter(p => p && !p.del && p.work > 0).sort((a, b) => (a.t || 0) - (b.t || 0));
@@ -1428,7 +1634,7 @@ function ivOpen(work, restS, rounds, pid, go) {
 function ivStart() {
   Object.assign(iv, ivRead());
   unlockAudio();
-  iv.start = Date.now(); iv.key = ''; clearInterval(iv.timer); iv.timer = setInterval(ivTick, 200); $('#ivCfg').hidden = true; $('#ivPre').hidden = true; $('#ivMsg').textContent = ''; ivTick();
+  iv.start = Date.now(); iv.key = ''; clearInterval(iv.timer); iv.timer = setInterval(ivTick, 200); saveTimers(); $('#ivCfg').hidden = true; $('#ivPre').hidden = true; $('#ivMsg').textContent = ''; ivTick();
 }
 $('#ivSave').onclick = () => {
   const p = ivRead(), same = ivPresets().find(q => q.work === p.work && q.rest === p.rest && q.rounds === p.rounds);
@@ -1442,7 +1648,7 @@ $('#ivDel').onclick = () => {
   $('#ivDel').hidden = true; $('#ivMsg').textContent = 'Quick button removed.';
 };
 function ivStop(msg) {
-  clearInterval(iv.timer); iv.timer = null; iv.start = 0;
+  clearInterval(iv.timer); iv.timer = null; iv.start = 0; saveTimers();
   $('#ivDlg').classList.remove('hard'); $('#ivCfg').hidden = false; $('#ivPre').hidden = false;
   $('#ivPhase').textContent = msg || 'Interval timer'; $('#ivBig').textContent = msg ? '✓' : ''; $('#ivBig').hidden = !msg; $('#ivRound').textContent = '';
 }
@@ -1501,7 +1707,7 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-ta
 function showTab(t) { settings.tab = t; saveSettings(); render(); window.scrollTo(0, 0); }
 $('#restBar').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
-  if (a.dataset.act === 'rest-stop') restStop(); else { rest.end += 15000; restTick(); }
+  if (a.dataset.act === 'rest-stop') restStop(); else restAdjust(a.dataset.act === 'rest-sub' ? -15 : 15);
 });
 view.addEventListener('click', async e => {
   const tabLink = e.target.closest('[data-tab]'); if (tabLink) return showTab(tabLink.dataset.tab);
@@ -1518,11 +1724,16 @@ view.addEventListener('click', async e => {
       if (added && settings.autoRest) restStart(PLAN.restSeconds || 45);
       break; }
     case 'toggle-block': { const k = date + ':' + b.dataset.i; openBlocks.has(k) ? openBlocks.delete(k) : openBlocks.add(k); break; }
-    case 'finish': touchSession(date, s => { s.status = s.status === 'done' ? null : 'done'; if (s.status) sound('session'); }); break;
+    case 'finish': { let fin = false; touchSession(date, s => { s.status = s.status === 'done' ? null : 'done'; fin = !!s.status; if (fin) sound('session'); }); render(); if (fin) info(finishSummary(date)); return; }
+    case 'use-last': touchSession(date, s => { s.weights = s.weights || {}; s.weights[b.dataset.i] = v; }); break;
+    case 'report': settings.reportSeen = settings.reportSeen && settings.reportSeen > v ? settings.reportSeen : v; saveSettings(); render(); return info(reportHtml(v));
     case 'move': return openMove(v);
     case 'short': touchSession(date, s => { s.short = !s.short; }); break;
     case 'kb-warm': data.kbWarm = { on: !(data.kbWarm && data.kbWarm.on), t: now() }; persist(); break;
     case 'restart': setRestart(v, +b.dataset.w || 1); break;
+    case 'ease-back': setRestart(v, +b.dataset.w || 1); data.weekFlags[v] = { light: true, t: now() }; persist(); break;
+    case 'pause': setPause(); break;
+    case 'resume': resumePlan(+b.dataset.w); break;
     case 'restart-later': settings.restartAsked = mondayOf(todayIso()); saveSettings(); break;
     case 'move-reset': resetMoves(v); break;
     case 'plan-ok': data.planned[v] = { t: now() }; persist(); break;
@@ -1654,6 +1865,7 @@ window.Workout = { setAccount, cloudReady() { account.available = true; renderAc
 
 /* ================= Start ================= */
 applyTheme(); autoCarry(); render(); renderAccount(); wakeLockSync(); refreshGames(false);
+timersRestore();
 // A new day while the app stays open: follow the calendar.
 let lastToday = todayIso();
 setInterval(() => { const t = todayIso(); if (t !== lastToday) { if (viewDate === lastToday) viewDate = t; lastToday = t; autoCarry(); render(); } }, 60000);
