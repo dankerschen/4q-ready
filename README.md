@@ -74,6 +74,8 @@ Open `index.html` and edit the `PLAN` object:
 - `weeks`: the week grid. Each day lists `{ block, sets, note }`; `sets` is the number of circles.
 - After the last week the app repeats weeks from `repeatFrom`.
 
+On **game days** a card has the FIBA referee warm-up (timed from 20 minutes before tip-off, with an Achilles prep before it and a half-time line) and the FIBA post-game stretch.
+
 Blocks with a "kg used" box show **Last time** (the weight and date you last entered for that block, with "Use" to copy it). **Session done** opens a short summary: sets, weights against last time, the Achilles to log tomorrow morning. **Progress** has trend charts (max tests, the weekly Achilles score, physio core days, kg per block) and **monthly reports**; on Today a card offers last month's report once. The **rest timer** has −15/+15 and counts the time over in red after the end; rest and interval timers come back if the phone closes the app.
 
 **Options → Pause the plan** stops workouts and the carry-over until you resume (physio core, yoga and game days go on); Resume restarts the plan the next Monday at the week you paused in. After 10 days without a finished workout, a "Welcome back" card offers: ease back in (the week you stopped in, as the light version), start again at week 1, pause, or carry on.

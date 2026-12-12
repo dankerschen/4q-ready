@@ -105,6 +105,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .mbars .pair{flex:1;width:100%;display:flex;gap:3px;align-items:flex-end;justify-content:center}
 .mbars i{width:40%;border-radius:3px 3px 0 0} .mbars i.w{background:var(--accent)} .mbars i.c{background:var(--k-core)}
 .lastload{margin:4px 0 0;color:var(--muted)}
+.gstep{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line)} .gstep>b{min-width:78px;color:var(--accent);font-size:.9em} .gstep ul,.gstretch{margin:2px 0 0;padding-left:18px} .gstep li,.gstretch li{font-size:.92em;margin:2px 0}
+details>summary{cursor:pointer;padding:6px 0} .gsum{display:list-item!important} .gsum span{display:block;font-weight:400}
 .planrow{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0;min-height:48px}
 .planrow .d{font-size:14px;color:var(--muted)}
 .mvday{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;margin:0 0 6px}
@@ -266,7 +268,7 @@ main{padding-top:14px} .card{box-shadow:0 1px 2px rgba(60,30,0,.04)}
             Days not listed are off days. type: 'game' | 'recovery'. optional: true = optional third session.
    After the last week the app repeats weeks from `repeatFrom` until you add more weeks.
    ===================================================================================== */
-const APP_VERSION = "v17";   // keep the same as VERSION in sw.js
+const APP_VERSION = "v18";   // keep the same as VERSION in sw.js
 const PLAN = {
   startDate: '2026-11-16',            // Monday of week 1
   repeatFrom: 5,                      // after the last week, cycle weeks 5…8
@@ -1182,6 +1184,38 @@ function yogaHref() {
     return `intent://${PLAN.yoga.link.slice(8)}#Intent;scheme=https;package=${PLAN.yoga.androidPackage};S.browser_fallback_url=${encodeURIComponent(PLAN.yoga.link)};end`;
   return PLAN.yoga.link;
 }
+/* Game day: the FIBA referee warm-up (FIBA Referee Department, "Game Warm-up & Stretching", 2016), timed back from tip-off,
+   with an Achilles prep before it and the FIBA post-game stretch after. Lines marked "added" are ours, not FIBA's. */
+const GAME_WARM = [
+  { t: 'Before 20′', title: 'Achilles prep, in the changing room (added)', items: ['Ankle rocks to the wall: 10 per side', 'Isometric calf hold, two legs, top position: 2 × 30 s', 'Slow calf raises, two legs: 15', 'Your own routine: mobility, a minute of quiet visualisation'] },
+  { t: '20′–18′', title: 'On court', items: ['Water bottles to the table, check the table officials and the equipment'] },
+  { t: '18′–13′', title: 'Get the body going', items: ['Skipping, knees up: 4–5 lengths', 'Skipping, kicking backwards: 4–5 lengths', 'Karaoke: 4–5 lengths', 'Running baseline to baseline: 4–5, a little faster each time', 'Standing activation and active stretching in the half court'] },
+  { t: '13′–8′', title: 'Change of direction', items: ['Defensive slides baseline to half court, then sprint: 4–5', 'Turn around and sprint: 4–5', 'Footwork activation, active stretching', 'Water if needed'] },
+  { t: '8′–6′30″', title: 'Game speed', items: ['Suicides to half court: 3', 'Sprints without looking back (eyes on the play): 3', 'Activation and active stretching'] },
+  { t: '6′30″–6′', title: 'Water', items: [] },
+  { t: '6′–3′', title: 'Team presentation', items: [] },
+  { t: '3′–1′30″', title: 'Last part', items: ['Full-court sprints, not quite maximal: 2', 'Short sprints baseline to half court, turn around and sprint: 2'] },
+  { t: '1′30″–0′', title: 'Water, then tip-off', items: [] },
+];
+const GAME_STRETCH = [
+  ['Lower back', 'Lying on your back, both knees to the chest, or knees dropped to one side.'],
+  ['Adductors', 'Wide stance, shift onto one bent knee until the inside of the straight leg stretches.'],
+  ['Hamstrings', 'One heel forward on the floor, leg straight, hinge at the hips with a flat back.'],
+  ['Calf', 'Hands on the wall, back leg straight, heel down; then bend the knee a little for the lower calf. On flat floor, never off a step (Achilles), and only a gentle pull.'],
+  ['Quadriceps', 'Standing, one hand on the wall, heel to the bottom, knees together, hips forward.'],
+];
+function gameRoutineCard() {
+  const warm = GAME_WARM.map(s => `<div class="gstep"><b>${s.t}</b><div><span>${esc(s.title)}</span>${s.items.length ? `<ul>${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}</div></div>`).join('');
+  return `<div class="card k-work"><h2>🏀 Game warm-up and stretch</h2>
+    <details><summary class="gsum"><b>Warm-up</b><span class="small muted">FIBA referee protocol, from 20 minutes before tip-off</span></summary>
+      <p class="small muted" style="margin:6px 0">Two of the crew warm up outside the sideline while one watches the teams; rotate. Build the speed up gradually: the Achilles needs the first lengths easy.</p>
+      ${warm}
+      <p class="small" style="margin:6px 0 0"><b>Half time</b> (added): keep walking, 10 slow calf raises and 2 build-up runs before the third quarter.</p></details>
+    <details><summary class="gsum"><b>After the game: stretch</b><span class="small muted">under 2 minutes</span></summary>
+      <p class="small muted" style="margin:6px 0">FIBA: after every game, 10–12 seconds each. Then drink, and log the Achilles after the game.</p>
+      <ul class="gstretch">${GAME_STRETCH.map(([n, h]) => `<li><b>${n}</b>: ${esc(h)}</li>`).join('')}</ul></details>
+    <p class="small muted" style="margin:8px 0 0">Source: FIBA Referee Department, "Game Warm-up &amp; Stretching" (2016). The Achilles prep and half-time lines are added for your Achilles.</p></div>`;
+}
 function yogaCard(date, type) {
   const y = data.yoga[date], done = !!(y && y.done);
   return `<div class="card k-yoga"><div class="spread"><h2>🧘 ${type === 'recovery' ? 'Recovery: yoga / mobility' : 'Yoga / mobility'} <span class="small muted">(10–20 min)</span></h2><span class="tag">optional</span></div>
@@ -1212,7 +1246,7 @@ function renderToday() {
   else if (type === 'game') main = `<div class="card"><h2>Game day</h2>
       ${(di.day.games || []).map(g => `<div class="game"><b>${esc(g.time || '–')}</b><span>${esc(g.title)}<span class="small muted" style="display:block">${esc([g.league, g.location].filter(Boolean).join(' · '))}</span></span></div>`).join('')}
       ${di.day.replaced ? `<p class="note">The planned session (${esc(di.day.replaced)}) is dropped: you have a game today.</p>` : ''}
-      <p class="muted" style="margin:8px 0 0">No training. Warm up well before tip-off; log the Achilles before and after.</p></div>`;
+      <p class="muted" style="margin:8px 0 0">No training. Warm up well before tip-off; log the Achilles before and after.</p></div>${gameRoutineCard()}`;
   const showYoga = type === 'off' || type === 'recovery';
   const mon = mondayOf(date), today = todayIso();
   const strip = DAYKEYS.map((k, i) => {
