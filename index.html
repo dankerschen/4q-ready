@@ -159,6 +159,7 @@ body.wo-open #restBar{z-index:9;bottom:calc(140px + env(safe-area-inset-bottom))
 .wo-nav .btn:first-child{flex:0 0 auto}
 .wo-timers{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 0 calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .wo-timers .btn{min-height:46px;white-space:nowrap;flex:none} .wo-timers .dk-l{font-size:18px;flex:none}
+.seg.opts{margin-top:8px} .seg.opts .btn.on{font-weight:700}
 .seg.ver{margin-top:8px;grid-template-columns:1fr 1fr}
 .planrow{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0;min-height:48px}
 .planrow .d{font-size:14px;color:var(--muted)}
@@ -329,7 +330,7 @@ main{padding-top:14px} .card{box-shadow:0 1px 2px rgba(60,30,0,.04)}
             Days not listed are off days. type: 'game' | 'recovery'. optional: true = optional third session.
    After the last week the app repeats weeks from `repeatFrom` until you add more weeks.
    ===================================================================================== */
-const APP_VERSION = "v21";   // keep the same as VERSION in sw.js
+const APP_VERSION = "v22";   // keep the same as VERSION in sw.js
 const PLAN = {
   startDate: '2026-11-16',            // Monday of week 1
   repeatFrom: 5,                      // after the last week, cycle weeks 5…8
@@ -1194,7 +1195,7 @@ function blockHtml(b, s, editable, cur) {
 /* Light (game week) or normal for one session: the session's own choice, else the week (game week from the calendar or the Week view). */
 const weekLight = (wi, s) => s && s.ver ? s.ver === 'light' : !!wi.light && !(s && s.full);
 function sessionCard(date, di) {
-  const { day, wi } = di, s = sess(date);
+  const { day, wi } = di, s = sess(date) || { ticks: {}, weights: {} };
   const gameLight = weekLight(wi, s), nextGame = dayInfo(addDays(date, 1)).type === 'game', picked = s && (s.ver || s.full);
   const fullBtn = `<div class="seg ver" role="group" aria-label="Version">
       <button class="btn${gameLight ? '' : ' on'}" data-act="ver" data-v="normal" aria-pressed="${!gameLight}">Normal week</button>
@@ -1202,15 +1203,15 @@ function sessionCard(date, di) {
     <p class="small muted" style="margin:4px 0 0">${!picked && wi.light ? (wi.lightAuto ? 'Set from your calendar: a game this week.' : 'Light week set in the Week view.') : picked ? 'Chosen for today.' : ''}${!gameLight && nextGame ? ' A game tomorrow: keep the sprints submaximal.' : ''}</p>`;
   const head = `<h2 style="margin-bottom:0">🏋️ ${esc(day.title)}</h2><p class="small muted" style="margin:0 0 8px">about ${s && s.short ? Math.round(day.minutes / 2) + ' min (half time)' : day.minutes + ' min'}${day.optional ? ' · optional' : ''}${day.movedFrom ? ` · moved from ${DAYNAMES[day.movedFrom]}` : ''}</p>`;
   if (day.optional && gameLight) return `<div class="card k-work">${head}<p class="muted">Dropped this week: with a midweek game or double-header the optional session is rest.</p>${fullBtn}</div>`;
-  const r = s && s.readiness;
-  const pick = `<p class="small muted" style="margin:4px 0">Readiness check: how do you feel?</p>
-    <div class="seg">
-      <button class="btn${r === 'normal' ? ' on' : ''}" data-act="ready" data-v="normal">Normal</button>
-      <button class="btn${r === 'light' ? ' on' : ''}" data-act="ready" data-v="light">Tired / mild symptoms</button>
-      <button class="btn${r === 'unwell' ? ' on' : ''}" data-act="ready" data-v="unwell">Unwell</button>
-    </div>`;
-  if (!r) return `<div class="card k-work">${head}${pick}${fullBtn}
-    <button class="linkish" data-act="skip">Skip this session</button> · <button class="linkish" data-act="move" data-v="${date}">Move to another day</button>${s && s.status === 'skipped' ? ' <span class="pill skip">skipped</span>' : ''}</div>`;
+  const r = s.readiness;
+  /* Week version first, then the day's adjustments. Without a tap the session is the normal one ("how do you feel": fine). */
+  const pick = `${fullBtn}
+    <div class="seg opts">
+      <button class="btn${s.short ? ' on' : ''}" data-act="short" aria-pressed="${!!s.short}">⏱ Half time</button>
+      <button class="btn${r === 'light' ? ' on' : ''}" data-act="ready" data-v="light" aria-pressed="${r === 'light'}">Tired / mild symptoms</button>
+      <button class="btn${r === 'unwell' ? ' on' : ''}" data-act="ready" data-v="unwell" aria-pressed="${r === 'unwell'}">Unwell</button>
+    </div>
+    ${s.short ? '<p class="small muted" style="margin:4px 0 0">Half time: half the sets of every block.</p>' : ''}`;
   if (r === 'unwell') return `<div class="card k-work">${head}${pick}<div class="note"><b>Rest day.</b> Fever, body aches, chest symptoms or feeling properly unwell means no training.
     Rest, drink, sleep. Restart with the light version once you have felt normal for a full day; after a fever, wait two to three days.</div></div>`;
   const light = gameLight || r === 'light';
@@ -1219,15 +1220,13 @@ function sessionCard(date, di) {
   const stepNote = wantStep > step ? `<div class="note">This week is written for Achilles step ${wantStep}; you are on step ${step}, so harder drills show an easier version.
       If the Achilles has been calm for a week (3/10 or less, not worse the next morning): <button class="linkish" data-act="step" data-v="${step + 1}">move up to step ${step + 1}</button></div>` : '';
   const done = s.status === 'done';
-  const half = `<div class="row" style="margin:8px 0 0"><button class="btn${s.short ? ' on' : ''}" data-act="short" aria-pressed="${!!s.short}">⏱ ${s.short ? 'Half time: on' : 'Half time'}</button><span class="small muted">${s.short ? 'Half the sets of every block.' : 'Short on time? Do half the sets.'}</span></div>`;
   const total = blocks.reduce((n, b) => n + b.sets, 0), dn = blocks.reduce((n, b) => n + Math.min(b.sets, (s.ticks && s.ticks[b.i]) || 0), 0);
   /* Overview first: what today holds, then "Start workout" opens the full-screen workout, one block at a time. */
   if (!done && !showAll.has(date)) {
     const rows = blocks.map(b => { const t = Math.min(b.sets, (s.ticks && s.ticks[b.i]) || 0), ok = b.sets && t >= b.sets;
       return `<li class="${ok ? 'ok' : ''}"><span>${ok ? '✓ ' : ''}${esc(b.lib.name)}${b.note ? ` <span class="small muted">${esc(b.note)}</span>` : ''}</span><span class="small muted">${b.sets > 1 ? `${t ? t + '/' : ''}${b.sets} sets` : b.sets === 1 ? (t ? '✓' : '1 round') : ''}</span></li>`; }).join('');
     return `<div class="card k-work">${head}${pick}
-      ${half}
-      ${fullBtn}${light ? `<div class="note"><b>Light version</b>: about half the sets, no accelerations or intervals.${gameLight ? ' (Game week.)' : ''}</div>` : ''}
+      ${light ? `<div class="note"><b>Light version</b>: about half the sets, no accelerations or intervals.${gameLight ? ' (Game week.)' : ''}</div>` : ''}
       ${stepNote}
       <ol class="ovlist">${rows}</ol>
       ${dn ? `<div class="prog"><i style="width:${total ? Math.round(dn / total * 100) : 0}%"></i></div><p class="small muted" style="margin:0 0 4px">${dn} of ${total} sets done</p>` : ''}
@@ -1237,8 +1236,7 @@ function sessionCard(date, di) {
   }
   return `<div class="card k-work">${head}${pick}
     ${!done ? '<p class="small" style="margin:6px 0 0"><button class="linkish" data-act="show-all">Back to the overview</button></p>' : ''}
-    ${half}
-    ${fullBtn}${light ? `<div class="note"><b>Light version</b>: about half the sets, no accelerations or intervals.${gameLight ? ' (Game week.)' : ''}</div>` : ''}
+    ${light ? `<div class="note"><b>Light version</b>: about half the sets, no accelerations or intervals.${gameLight ? ' (Game week.)' : ''}</div>` : ''}
     ${stepNote}
     ${(() => { const total = blocks.reduce((n, b) => n + b.sets, 0), dn = blocks.reduce((n, b) => n + Math.min(b.sets, (s.ticks && s.ticks[b.i]) || 0), 0);
       return `<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${dn}"><i style="width:${total ? Math.round(dn / total * 100) : 0}%"></i></div><p class="small muted" style="margin:0 0 4px">${dn} of ${total} sets done</p>`; })()}
@@ -1800,7 +1798,7 @@ $('#bigDlg').addEventListener('click', e => {
 function dockSync() {
   const dk = $('#dock'); if (!dk) return;
   const d = viewDate, di = settings.tab === 'today' ? dayInfo(d) : null, s = data.sessions[d];
-  const on = di && di.type === 'session' && s && s.readiness && s.readiness !== 'unwell' && s.status !== 'done' && !(di.day.optional && weekLight(di.wi, s)) && showAll.has(d);
+  const on = di && di.type === 'session' && !(s && (s.readiness === 'unwell' || s.status === 'done')) && !(di.day.optional && weekLight(di.wi, s)) && showAll.has(d);
   if (!on) { dk.hidden = true; return; }
   dk.innerHTML = timerButtons(d);
   dk.hidden = false;
@@ -1939,7 +1937,7 @@ view.addEventListener('click', async e => {
       if (added && bl && k + 1 >= bl.sets && wo.date === date) setTimeout(() => { const all = blocksOn(date), s2 = sess(date) || {}, here = all.findIndex(x => x.i === bl.i), nx = woFirstOpen(all, s2, here + 1), any = woFirstOpen(all, s2); wo.idx = nx >= 0 ? nx : any >= 0 ? any : null; woSave(); render(); $('#woScreen') && $('#woScreen').scrollTo(0, 0); }, 1200);
       else if (added && bl && k + 1 >= bl.sets) setTimeout(() => { const c = document.querySelector('.block.cur'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - 80, behavior: REDUCED() ? 'auto' : 'smooth' }); }, 60);
       break; }
-    case 'wo-start': wo.date = date; wo.idx = null; woSave(); showAll.delete(date); break;
+    case 'wo-start': touchSession(date, s => { if (!s.readiness) s.readiness = 'normal'; }); wo.date = date; wo.idx = null; woSave(); showAll.delete(date); break;
     case 'wo-close': wo.date = null; wo.idx = null; woSave(); break;
     case 'wo-prev': case 'wo-next': { const bl = blocksOn(date), s = sess(date) || {}, cur = woIndex(bl, s); wo.idx = Math.max(0, Math.min(bl.length - 1, cur + (act === 'wo-next' ? 1 : -1))); woSave(); break; }
     case 'show-all': showAll.has(date) ? showAll.delete(date) : showAll.add(date); wo.date = null; woSave(); break;
