@@ -74,6 +74,8 @@ Open `index.html` and edit the `PLAN` object:
 - `weeks`: the week grid. Each day lists `{ block, sets, note }`; `sets` is the number of circles.
 - After the last week the app repeats weeks from `repeatFrom`.
 
+**Sounds and music:** the app's sounds mix with Spotify or other music and never stop it; the iPhone silent switch then mutes them. Options → **Loud** plays timer sounds on silent too, but iPhone then stops other music while a timer runs.
+
 On **game days** a card has the FIBA referee warm-up (timed from 20 minutes before tip-off, with an Achilles prep before it and a half-time line) and the FIBA post-game stretch.
 
 Blocks with a "kg used" box show **Last time** (the weight and date you last entered for that block, with "Use" to copy it). **Session done** opens a short summary: sets, weights against last time, the Achilles to log tomorrow morning. **Progress** has trend charts (max tests, the weekly Achilles score, physio core days, kg per block) and **monthly reports**; on Today a card offers last month's report once. The **rest timer** has −15/+15 and counts the time over in red after the end; rest and interval timers come back if the phone closes the app.

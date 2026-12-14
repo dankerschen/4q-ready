@@ -268,7 +268,7 @@ main{padding-top:14px} .card{box-shadow:0 1px 2px rgba(60,30,0,.04)}
             Days not listed are off days. type: 'game' | 'recovery'. optional: true = optional third session.
    After the last week the app repeats weeks from `repeatFrom` until you add more weeks.
    ===================================================================================== */
-const APP_VERSION = "v18";   // keep the same as VERSION in sw.js
+const APP_VERSION = "v19";   // keep the same as VERSION in sw.js
 const PLAN = {
   startDate: '2026-11-16',            // Monday of week 1
   repeatFrom: 5,                      // after the last week, cycle weeks 5…8
@@ -601,7 +601,8 @@ const hasData = d => !!d && (['sessions', 'core', 'yoga', 'pain', 'tests', 'week
    of the page calls Workout.setAccount() with the loaded data plus load/save functions. A copy is kept in
    this browser while signed in so the app still opens offline. Settings always stay on the device. */
 let data = normalize(load('data', null));
-const settings = Object.assign({ keepAwake: false, autoRest: true, sound: true, loud: true, tab: 'today' }, load('settings', {}));
+const settings = Object.assign({ keepAwake: false, autoRest: true, sound: true, loud: false, tab: 'today' }, load('settings', {}));
+if (!settings.mixV) { settings.loud = false; settings.mixV = 1; store('settings', settings); }   // v19: "Loud" stopped Spotify, so it starts off again
 const saveSettings = () => store('settings', settings);
 const account = { available: false, user: null, saveFn: null, loadFn: null, status: '', dirty: false, cloudLoaded: false };
 let saveTimer = null;
@@ -987,7 +988,7 @@ function renderOptions() {
     <label class="check"><input type="checkbox" data-set="keepAwake" ${settings.keepAwake ? 'checked' : ''}><span>Keep the screen awake${'wakeLock' in navigator ? '' : ' (not supported in this browser)'}</span></label>
     <label class="check"><input type="checkbox" data-set="autoRest" ${settings.autoRest ? 'checked' : ''}><span>Start the rest timer when I tick a set</span></label>
     <label class="check"><input type="checkbox" data-set="sound" ${settings.sound ? 'checked' : ''}><span>Sounds on</span></label>
-    <label class="check"><input type="checkbox" data-set="loud" ${settings.loud ? 'checked' : ''}><span>Play sounds even when the phone is on silent (iPhone; may pause your music)</span></label>
+    <label class="check"><input type="checkbox" data-set="loud" ${settings.loud ? 'checked' : ''}><span>Loud: play timer sounds even when the phone is on silent (iPhone). This stops Spotify or other music when a timer starts. Off: sounds mix with your music, and the silent switch mutes them.</span></label>
     <div id="optSounds"></div>
     <h3>App version</h3>
     <p class="small muted" style="margin:4px 0 8px">This device runs ${APP_VERSION}. New versions normally arrive by themselves when you open the app.</p>
@@ -1021,7 +1022,7 @@ $('#optBody').addEventListener('click', e => {
 });
 $('#optBody').addEventListener('change', e => {
   const k = e.target.dataset.set;
-  if (k) { settings[k] = e.target.checked; saveSettings(); if (k === 'keepAwake') wakeLockSync(); if (k === 'loud') audioMode(); return render(); }
+  if (k) { settings[k] = e.target.checked; saveSettings(); if (k === 'keepAwake') wakeLockSync(); if (k === 'loud') audioMode(timerActive()); return render(); }
   if (e.target.dataset.snd) { if (e.target.files[0]) soundChoose(e.target.dataset.snd, e.target.files[0]); return; }
   if (e.target.id !== 'calFile' || !e.target.files[0]) return;
   const r = new FileReader();
@@ -1571,21 +1572,31 @@ async function soundsLoad() {
     await Promise.all(Object.keys(SOUND_EVENTS).map(id => new Promise(res => { const g = st.get(id); g.onsuccess = () => { if (g.result) sounds[id] = { name: g.result.name, bytes: g.result.bytes }; res(); }; g.onerror = res; })));
   } catch (e) {}
 }
-/* iPhone: by default a web page's sounds follow the ring/silent switch, so with the phone on silent nothing is heard.
-   Asking for the "playback" kind of audio (iOS 17 and later) makes them play anyway; it can pause music from another app. */
-function audioMode() { try { if (navigator.audioSession) navigator.audioSession.type = settings.loud ? 'playback' : 'auto'; } catch (e) {} }
+/* iPhone audio (iOS 17 and later). "ambient" mixes the app's beeps with Spotify or other music and never stops it;
+   the ring/silent switch then mutes the beeps. "playback" plays them on silent too, but takes the audio over and
+   stops other music, so it is only claimed while a timer runs and only with "Loud" on; it is let go right after. */
+const timerActive = () => !!(rest.end && !rest.over) || !!iv.start;
+function audioMode(active) { try { if (navigator.audioSession) navigator.audioSession.type = settings.loud && active ? 'playback' : 'ambient'; } catch (e) {} }
 function audio() {
-  if (!audioCtx) { audioMode(); audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+  if (!audioCtx) { audioMode(timerActive()); audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
   if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});   // "suspended", or "interrupted" after a call or the lock screen
   return audioCtx;
 }
-/* Browsers only allow sound after a touch, and iPhone pauses the audio again when the app goes to the background: wake it on every tap. */
-['touchend', 'click'].forEach(t => document.addEventListener(t, () => { if (settings.sound) try { audio(); } catch (e) {} }, { capture: true, passive: true }));
+/* When no timer runs any more: give the audio back (so Spotify is not stopped when you come back to the app). */
+let audioIdle = null;
+function audioRelease() {
+  clearTimeout(audioIdle);
+  audioIdle = setTimeout(() => { if (timerActive() || !audioCtx) return; audioMode(false); audioCtx.suspend().catch(() => {}); }, 2500);
+}
+/* Browsers only allow sound after a touch, and iPhone pauses the audio when the app goes to the background:
+   while a timer runs, wake it again on a tap. Without a timer the app leaves the audio alone. */
+['touchend', 'click'].forEach(t => document.addEventListener(t, () => { if (settings.sound && timerActive()) try { audio(); } catch (e) {} }, { capture: true, passive: true }));
 const decode = s => s.buffer ? Promise.resolve(s.buffer) : audio().decodeAudioData(s.bytes.slice(0)).then(b => (s.buffer = b));
 /* Call on a tap that starts something: browsers only allow sound after a touch, so wake the audio and decode your files now. */
-function unlockAudio() { if (!settings.sound) return; try { audio(); Object.values(sounds).forEach(s => decode(s).catch(() => {})); } catch (e) {} }
+function unlockAudio(forTimer) { if (!settings.sound) return; try { if (forTimer) audioMode(true); audio(); audioRelease(); Object.values(sounds).forEach(s => decode(s).catch(() => {})); } catch (e) {} }
 function sound(id, force) {
   const ev = SOUND_EVENTS[id], own = sounds[id]; if (!ev) return;
+  audioRelease();
   if (!settings.sound && !force) { if (ev[1] && navigator.vibrate) try { navigator.vibrate(200); } catch (e) {} return; }
   if (!own) { if (ev[1]) beep(ev[1], ev[2]); return; }
   if (navigator.vibrate) try { navigator.vibrate(200); } catch (e) {}
@@ -1618,7 +1629,7 @@ const rest = { end: 0, timer: null, over: false };
 /* Timers are saved on the device, so a rest or interval timer comes back if the phone closes the app in the background. */
 const saveTimers = () => store('timers', { rest: rest.end || 0, iv: iv.start ? { start: iv.start, work: iv.work, rest: iv.rest, rounds: iv.rounds } : null });
 function restStart(secs) {
-  unlockAudio();                                             // unlock audio on this tap
+  unlockAudio(true);                                             // unlock audio on this tap
   rest.end = Date.now() + secs * 1000; rest.over = false; restRun();
 }
 function restRun() { clearInterval(rest.timer); rest.timer = setInterval(restTick, 250); saveTimers(); restTick(); }
@@ -1634,7 +1645,7 @@ function restTick() {
   rest.over = false; bar.hidden = false; bar.classList.remove('over'); $('#restLab').textContent = 'Rest'; $('#restLeft').textContent = mmss(left);
   $('#restBar [data-act="rest-stop"]').textContent = 'Stop';
 }
-function restStop() { rest.end = 0; rest.over = false; clearInterval(rest.timer); rest.timer = null; $('#restBar').hidden = true; saveTimers(); }
+function restStop() { rest.end = 0; rest.over = false; clearInterval(rest.timer); rest.timer = null; $('#restBar').hidden = true; saveTimers(); audioRelease(); }
 function restAdjust(sec) {
   if (rest.over) { if (sec < 0) return; rest.end = Date.now() + sec * 1000; rest.over = false; }   // +15 after the end: 15 more seconds of rest
   else rest.end += sec * 1000;
@@ -1667,7 +1678,7 @@ function ivOpen(work, restS, rounds, pid, go) {
 }
 function ivStart() {
   Object.assign(iv, ivRead());
-  unlockAudio();
+  unlockAudio(true);
   iv.start = Date.now(); iv.key = ''; clearInterval(iv.timer); iv.timer = setInterval(ivTick, 200); saveTimers(); $('#ivCfg').hidden = true; $('#ivPre').hidden = true; $('#ivMsg').textContent = ''; ivTick();
 }
 $('#ivSave').onclick = () => {
@@ -1682,7 +1693,7 @@ $('#ivDel').onclick = () => {
   $('#ivDel').hidden = true; $('#ivMsg').textContent = 'Quick button removed.';
 };
 function ivStop(msg) {
-  clearInterval(iv.timer); iv.timer = null; iv.start = 0; saveTimers();
+  clearInterval(iv.timer); iv.timer = null; iv.start = 0; saveTimers(); audioRelease();
   $('#ivDlg').classList.remove('hard'); $('#ivCfg').hidden = false; $('#ivPre').hidden = false;
   $('#ivPhase').textContent = msg || 'Interval timer'; $('#ivBig').textContent = msg ? '✓' : ''; $('#ivBig').hidden = !msg; $('#ivRound').textContent = '';
 }
