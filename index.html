@@ -268,7 +268,7 @@ main{padding-top:14px} .card{box-shadow:0 1px 2px rgba(60,30,0,.04)}
             Days not listed are off days. type: 'game' | 'recovery'. optional: true = optional third session.
    After the last week the app repeats weeks from `repeatFrom` until you add more weeks.
    ===================================================================================== */
-const APP_VERSION = "v19";   // keep the same as VERSION in sw.js
+const APP_VERSION = "v20";   // keep the same as VERSION in sw.js
 const PLAN = {
   startDate: '2026-11-16',            // Monday of week 1
   repeatFrom: 5,                      // after the last week, cycle weeks 5…8
@@ -1118,8 +1118,10 @@ function blockHtml(b, s, editable) {
 }
 function sessionCard(date, di) {
   const { day, wi } = di, s = sess(date);
+  const gameLight = wi.light && !(s && s.full), nextGame = dayInfo(addDays(date, 1)).type === 'game';
+  const fullBtn = wi.light ? `<p class="small" style="margin:6px 0 0">${s && s.full ? `Normal version chosen for today${nextGame ? ' (a game tomorrow: keep the sprints submaximal)' : ''}. <button class="linkish" data-act="full">Back to the light version</button>` : `Game week. Feeling fresh? <button class="linkish" data-act="full">Do the normal version today</button>${nextGame ? ' <span class="small muted">(game tomorrow)</span>' : ''}`}</p>` : '';
   const head = `<h2 style="margin-bottom:0">🏋️ ${esc(day.title)}</h2><p class="small muted" style="margin:0 0 8px">about ${s && s.short ? Math.round(day.minutes / 2) + ' min (half time)' : day.minutes + ' min'}${day.optional ? ' · optional' : ''}${day.movedFrom ? ` · moved from ${DAYNAMES[day.movedFrom]}` : ''}</p>`;
-  if (day.optional && wi.light) return `<div class="card k-work">${head}<p class="muted">Dropped this week: with a midweek game or double-header the optional session is rest.</p></div>`;
+  if (day.optional && gameLight) return `<div class="card k-work">${head}<p class="muted">Dropped this week: with a midweek game or double-header the optional session is rest.</p>${fullBtn}</div>`;
   const r = s && s.readiness;
   const pick = `<p class="small muted" style="margin:4px 0">Readiness check: how do you feel?</p>
     <div class="seg">
@@ -1127,11 +1129,11 @@ function sessionCard(date, di) {
       <button class="btn${r === 'light' ? ' on' : ''}" data-act="ready" data-v="light">Tired / mild symptoms</button>
       <button class="btn${r === 'unwell' ? ' on' : ''}" data-act="ready" data-v="unwell">Unwell</button>
     </div>`;
-  if (!r) return `<div class="card k-work">${head}${pick}${wi.light ? '<p class="note">Game week: the light version is planned.</p>' : ''}
+  if (!r) return `<div class="card k-work">${head}${pick}${gameLight ? '<p class="note">Game week: the light version is planned.</p>' : ''}${fullBtn}
     <button class="linkish" data-act="skip">Skip this session</button> · <button class="linkish" data-act="move" data-v="${date}">Move to another day</button>${s && s.status === 'skipped' ? ' <span class="pill skip">skipped</span>' : ''}</div>`;
   if (r === 'unwell') return `<div class="card k-work">${head}${pick}<div class="note"><b>Rest day.</b> Fever, body aches, chest symptoms or feeling properly unwell means no training.
     Rest, drink, sleep. Restart with the light version once you have felt normal for a full day; after a fever, wait two to three days.</div></div>`;
-  const light = wi.light || r === 'light';
+  const light = gameLight || r === 'light';
   const blocks = sessionBlocks(day, light, !!s.short);
   const wantStep = wi.week.achillesStep || 1, step = achStep();
   const stepNote = wantStep > step ? `<div class="note">This week is written for Achilles step ${wantStep}; you are on step ${step}, so harder drills show an easier version.
@@ -1140,7 +1142,7 @@ function sessionCard(date, di) {
   const half = `<div class="row" style="margin:8px 0 0"><button class="btn${s.short ? ' on' : ''}" data-act="short" aria-pressed="${!!s.short}">⏱ ${s.short ? 'Half time: on' : 'Half time'}</button><span class="small muted">${s.short ? 'Half the sets of every block.' : 'Short on time? Do half the sets.'}</span></div>`;
   return `<div class="card k-work">${head}${pick}
     ${half}
-    ${light ? `<div class="note"><b>Light version</b>: about half the sets, no accelerations or intervals.${wi.light ? ' (Game week.)' : ''}</div>` : ''}
+    ${light ? `<div class="note"><b>Light version</b>: about half the sets, no accelerations or intervals.${gameLight ? ' (Game week.)' : ''}</div>` : ''}${fullBtn}
     ${stepNote}
     ${(() => { const total = blocks.reduce((n, b) => n + b.sets, 0), dn = blocks.reduce((n, b) => n + Math.min(b.sets, (s.ticks && s.ticks[b.i]) || 0), 0);
       return `<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${dn}"><i style="width:${total ? Math.round(dn / total * 100) : 0}%"></i></div><p class="small muted" style="margin:0 0 4px">${dn} of ${total} sets done</p>`; })()}
@@ -1252,7 +1254,7 @@ function renderToday() {
   const mon = mondayOf(date), today = todayIso();
   const strip = DAYKEYS.map((k, i) => {
     const d = addDays(mon, i), t = dayInfo(d), s = data.sessions[d];
-    const dot = s && s.status === 'done' ? 'dn' : s && (s.status === 'skipped' || s.readiness === 'unwell') ? 'skip' : t.type === 'session' && !(t.day.optional && t.wi.light) ? 'session' : t.type === 'game' ? 'game' : '';
+    const dot = s && s.status === 'done' ? 'dn' : s && (s.status === 'skipped' || s.readiness === 'unwell') ? 'skip' : t.type === 'session' && !(t.day.optional && t.wi.light && !(s && s.full)) ? 'session' : t.type === 'game' ? 'game' : '';
     const gd = t.type === 'game', gt = gd && t.day.games && t.day.games[0] ? t.day.games[0].time : '';
     // Done marks: workout, yoga, physio core. An evaluation (you supervise) shows as an eye.
     const y = data.yoga[d], marks = [], said = [];
@@ -1301,7 +1303,8 @@ function dayStatus(date) {
   if (s && s.status === 'done') pill = '<span class="pill done">done</span>';
   else if (s && s.status === 'skipped') pill = '<span class="pill skip">skipped</span>';
   else if (s && s.readiness === 'unwell') pill = '<span class="pill skip">rest (unwell)</span>';
-  else if (day.optional && wi.light) pill = '<span class="pill">dropped</span>';
+  else if (day.optional && wi.light && !(s && s.full)) pill = '<span class="pill">dropped</span>';
+  else if (wi.light && s && s.full) pill = '<span class="pill">normal version</span>';
   else if (s && Object.values(s.ticks || {}).some(Boolean)) pill = '<span class="pill">started</span>';
   return { label: day.title + (day.movedFrom ? ` (moved from ${DAYNAMES[day.movedFrom].slice(0, 3)})` : ''), minutes: day.minutes, pill };
 }
@@ -1366,7 +1369,7 @@ function renderPhysio() {
 function blocksOn(d) {
   const di = dayInfo(d), s = data.sessions[d];
   if (!di.day.blocks) return [];
-  return sessionBlocks(di.day, di.wi.light || (s && s.readiness === 'light'), !!(s && s.short));
+  return sessionBlocks(di.day, (di.wi.light && !(s && s.full)) || (s && s.readiness === 'light'), !!(s && s.short));
 }
 const kgOf = v => { const m = String(v || '').replace(',', '.').match(/\d+(\.\d+)?/); return m ? +m[0] : null; };
 /* The last weight logged for a block before a date: { d, kg, full } (full: every set was ticked that day). */
@@ -1774,6 +1777,7 @@ view.addEventListener('click', async e => {
     case 'report': settings.reportSeen = settings.reportSeen && settings.reportSeen > v ? settings.reportSeen : v; saveSettings(); render(); return info(reportHtml(v));
     case 'move': return openMove(v);
     case 'short': touchSession(date, s => { s.short = !s.short; }); break;
+    case 'full': touchSession(date, s => { s.full = !s.full; }); break;
     case 'kb-warm': data.kbWarm = { on: !(data.kbWarm && data.kbWarm.on), t: now() }; persist(); break;
     case 'restart': setRestart(v, +b.dataset.w || 1); break;
     case 'ease-back': setRestart(v, +b.dataset.w || 1); data.weekFlags[v] = { light: true, t: now() }; persist(); break;

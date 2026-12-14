@@ -74,6 +74,8 @@ Open `index.html` and edit the `PLAN` object:
 - `weeks`: the week grid. Each day lists `{ block, sets, note }`; `sets` is the number of circles.
 - After the last week the app repeats weeks from `repeatFrom`.
 
+In a **game week** (light version) each session has "Do the normal version today", also for the optional session that is dropped; "Back to the light version" undoes it. It is stored per session.
+
 **Sounds and music:** the app's sounds mix with Spotify or other music and never stop it; the iPhone silent switch then mutes them. Options → **Loud** plays timer sounds on silent too, but iPhone then stops other music while a timer runs.
 
 On **game days** a card has the FIBA referee warm-up (timed from 20 minutes before tip-off, with an Achilles prep before it and a half-time line) and the FIBA post-game stretch.
