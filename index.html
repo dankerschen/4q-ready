@@ -107,6 +107,59 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .lastload{margin:4px 0 0;color:var(--muted)}
 .gstep{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line)} .gstep>b{min-width:78px;color:var(--accent);font-size:.9em} .gstep ul,.gstretch{margin:2px 0 0;padding-left:18px} .gstep li,.gstretch li{font-size:.92em;margin:2px 0}
 details>summary{cursor:pointer;padding:6px 0} .gsum{display:list-item!important} .gsum span{display:block;font-weight:400}
+/* Timer bar, big rest view, workout focus, compact scores (v21) */
+#dock{position:fixed;left:8px;right:8px;bottom:calc(68px + var(--sab));z-index:6;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:6px 8px;display:flex;align-items:center;gap:6px;overflow-x:auto;box-shadow:0 4px 18px rgba(0,0,0,.18);-webkit-overflow-scrolling:touch}
+#dock .btn{min-height:40px;padding:6px 10px;white-space:nowrap;flex:none} #dock .dk-l{font-size:18px;flex:none}
+body.resting #dock{display:none}
+body:has(#dock:not([hidden])){padding-bottom:calc(140px + var(--sab))}
+.restbig{display:flex;align-items:center;gap:10px;flex:1;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left}
+.restbig b{font-size:26px;font-variant-numeric:tabular-nums}
+#bigDlg{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:24px}
+#bigDlg[open]{display:flex;align-items:center;justify-content:center}
+.bigwrap{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
+#bigLab{font-size:26px;font-weight:700;letter-spacing:.04em}
+.ringbox{position:relative;width:min(82vw,62dvh,440px);aspect-ratio:1}
+.ringbox svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringbox circle{fill:none;stroke-width:12} .rbg{stroke:var(--chip)} .rfg{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .25s linear}
+#bigNum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(22vw,15dvh,120px);font-weight:800;font-variant-numeric:tabular-nums}
+#bigDlg .btn{min-height:52px;min-width:70px;font-size:17px}
+#bigDlg.warn .rfg{stroke:#f59f00} #bigDlg.warn #bigNum{color:#e67700}
+#bigDlg.over{background:var(--bad);color:#fff} #bigDlg.over .rbg{stroke:rgba(255,255,255,.3)} #bigDlg.over .rfg{stroke:transparent}
+#ivDlg.run{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
+#ivDlg.run[open]{display:flex;flex-direction:column;justify-content:center}
+#ivDlg.run #ivBig{font-size:min(36vw,24dvh,200px)} #ivDlg.run #ivPhase{font-size:34px} #ivDlg.run #ivRound{font-size:18px}
+#ivDlg.run .btn{min-height:52px;font-size:17px}
+.bh-r{display:flex;align-items:center;gap:8px;flex:none}
+.btn.chip{min-height:34px;padding:4px 10px;font-size:14px;border-radius:99px}
+.block.cur{box-shadow:inset 4px 0 0 var(--accent);padding-left:12px;border-radius:2px}
+.block.cur h3::after{content:"now";margin-left:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-ink);background:var(--accent);border-radius:99px;padding:2px 7px;vertical-align:middle}
+.k-work .circle{width:52px;height:52px;font-size:22px} .k-work .circles{gap:10px}
+.scoreline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding:6px 0;border-top:1px solid var(--line)} .scoreline>span:last-child{white-space:nowrap;flex:none}
+.sc{display:inline-block;min-width:30px;text-align:center;border-radius:8px;padding:2px 6px;font-size:18px;color:#fff}
+.sc.g{background:var(--good)} .sc.w{background:#e67700} .sc.b{background:var(--bad)}
+details.fold>summary{display:flex!important;justify-content:space-between;align-items:center;list-style:none;cursor:pointer;padding:0}
+details.fold>summary::-webkit-details-marker{display:none} details.fold>summary h2{margin:0}
+details.fold[open]>summary{margin-bottom:8px} details.fold[open]>summary .small{display:none}
+/* Workout screen (v21) */
+.ovlist{margin:10px 0;padding-left:22px} .ovlist li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+.ovlist li:first-child{border-top:0} .ovlist li.ok{color:var(--good)}
+.btn.big{width:100%;min-height:56px;font-size:18px;font-weight:700;margin-top:6px}
+#woScreen{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+body.wo-open{overflow:hidden} body.wo-open nav,body.wo-open #dock{display:none}
+body.wo-open #restBar{z-index:9;bottom:calc(140px + env(safe-area-inset-bottom))}
+.wo-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wo-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:12px}
+.block.wo{border-top:0;padding-top:8px;box-shadow:none;padding-left:0} .block.wo h3::after{display:none} .block.wo h3{font-size:24px} .block.wo .ex{font-size:18px;min-height:52px}
+.block.wo .circle{width:64px;height:64px;font-size:26px} .block.wo .circles{gap:12px}
+.block.wo .btn.chip{min-height:42px;font-size:16px} .block.wo input.short{font-size:18px;min-height:48px}
+.wo-msg{font-size:18px;font-weight:700;color:var(--good);margin:10px 0}
+.wo-fin textarea{width:100%;margin:4px 0 10px}
+.wo-nav{display:flex;gap:8px;padding:8px 0} .wo-nav .btn{flex:1;min-height:52px;font-size:16px}
+.wo-nav .btn:first-child{flex:0 0 auto}
+.wo-timers{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 0 calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.wo-timers .btn{min-height:46px;white-space:nowrap;flex:none} .wo-timers .dk-l{font-size:18px;flex:none}
+.seg.ver{margin-top:8px;grid-template-columns:1fr 1fr}
 .planrow{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0;min-height:48px}
 .planrow .d{font-size:14px;color:var(--muted)}
 .mvday{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;margin:0 0 6px}
@@ -219,11 +272,19 @@ main{padding-top:14px} .card{box-shadow:0 1px 2px rgba(60,30,0,.04)}
 <main id="view"></main>
 
 <div id="restBar" hidden>
-  <span class="small" id="restLab">Rest</span><b id="restLeft">0:45</b>
+  <button class="restbig" data-act="rest-big" aria-label="Show the timer big"><span class="small" id="restLab">Rest</span><b id="restLeft">0:45</b></button>
   <button class="btn" data-act="rest-sub" aria-label="15 seconds less">−15</button>
   <button class="btn" data-act="rest-add" aria-label="15 seconds more">+15</button>
   <button class="btn" data-act="rest-stop">Stop</button>
 </div>
+<div id="dock" hidden></div>
+<dialog id="bigDlg" aria-label="Rest timer">
+  <div class="bigwrap">
+    <div id="bigLab">Rest</div>
+    <div class="ringbox"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" class="rbg"/><circle id="bigArc" cx="100" cy="100" r="88" class="rfg" pathLength="100"/></svg><b id="bigNum">0:45</b></div>
+    <div class="dlg-row"><button class="btn" data-big="-15">−15</button><button class="btn" data-big="15">+15</button><button class="btn" data-big="stop" id="bigStop">Stop</button><button class="btn" data-big="close">Smaller</button></div>
+  </div>
+</dialog>
 
 <nav id="tabs">
   <button data-tab="today"><span>●</span>Today</button>
@@ -268,7 +329,7 @@ main{padding-top:14px} .card{box-shadow:0 1px 2px rgba(60,30,0,.04)}
             Days not listed are off days. type: 'game' | 'recovery'. optional: true = optional third session.
    After the last week the app repeats weeks from `repeatFrom` until you add more weeks.
    ===================================================================================== */
-const APP_VERSION = "v20";   // keep the same as VERSION in sw.js
+const APP_VERSION = "v21";   // keep the same as VERSION in sw.js
 const PLAN = {
   startDate: '2026-11-16',            // Monday of week 1
   repeatFrom: 5,                      // after the last week, cycle weeks 5…8
@@ -1087,13 +1148,26 @@ const view = $('#view');
 function render() {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === settings.tab));
   view.innerHTML = ({ today: renderToday, week: renderWeek, physio: renderPhysio, log: renderLog }[settings.tab] || renderToday)();
+  document.body.classList.toggle('wo-open', !!document.getElementById('woScreen'));
+  dockSync();
 }
+/* A score already given shows as one line ("2/10 · change"); tapping change brings the 0–10 buttons back. */
+const openPain = new Set(), openCore = new Set();
+const painCls = n => n <= 2 ? 'g' : n <= 5 ? 'w' : 'b';
 const scoreRow = (date, field, label) => {
   const cur = (data.pain[date] || {})[field];
+  if (cur != null && !openPain.has(date + ':' + field)) return `<div class="scoreline"><span class="small muted">${label}</span><span><b class="sc ${painCls(cur)}">${cur}</b><span class="small muted">/10</span> <button class="linkish small" data-act="pain-edit" data-field="${field}">change</button></span></div>`;
   return `<div class="small muted" style="margin-top:8px">${label}</div><div class="scores">${Array.from({ length: 11 }, (_, n) =>
     `<button class="score${cur === n ? ' on' : ''}" data-act="pain" data-field="${field}" data-v="${n}" aria-label="${label} ${n}">${n}</button>`).join('')}</div>`;
 };
-function blockHtml(b, s, editable) {
+/* Rest between sets per block, in seconds (0: no rest timer, e.g. warm-up and mobility). A block can set its own `rest`. */
+const REST = { calf1: 45, calf2: 45, calf3: 45, calf4: 45, calfIso: 60, kbStr: 90, kbStrSingles: 90, kbStrTempo: 90, kbFlow1: 90, kbArms: 60,
+  mbA: 90, mbB: 90, bodyweight: 60, coreCarry: 60, coreCarry2: 60, pullPrep1: 90, pullPrep2: 90, pullPrep3: 90, move2: 120, move3: 120, move4: 120,
+  pogo: 60, footAnkle: 30, kneeShin: 30, hipsGlutes: 60, trxUpper: 60, kbLunge: 90 };
+const REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const restFor = b => b.lib.rest ?? REST[b.id] ?? 0;
+const restLabel = s => s >= 120 && s % 60 === 0 ? `${s / 60} min` : `${s} s`;
+function blockHtml(b, s, editable, cur) {
   const done = (s && s.ticks && s.ticks[b.i]) || 0;
   const last = b.lib.load && editable ? lastLoad(b.id, viewDate) : null, typed = s && s.weights && s.weights[b.i];
   const lastLine = last ? `<p class="small lastload">Last time: <b>${esc(last.kg)}</b> on ${fmtDate(last.d)}${last.full ? ' · all sets done: try a little more if it felt easy' : ''}${typed ? '' : ` <button class="linkish" data-act="use-last" data-i="${b.i}" data-v="${esc(last.kg)}">Use ${esc(last.kg)}</button>`}</p>` : '';
@@ -1104,9 +1178,10 @@ function blockHtml(b, s, editable) {
       <label class="small">Push-ups<input class="short" type="number" min="0" inputmode="numeric" data-field="test-pushups" value="${t.pushups ?? ''}"></label></div>`; })() : '';
   const complete = editable && done >= b.sets, folded = complete && !openBlocks.has(viewDate + ':' + b.i);
   const title = `<h3>${complete ? '✓ ' : ''}${esc(b.lib.name)}${b.note ? ` <span class="tag">${esc(b.note)}</span>` : ''}</h3>`;
-  return `<div class="block${complete ? ' done' : ''}">
+  const rs = editable && !complete ? restFor(b) : 0;
+  return `<div class="block${complete ? ' done' : ''}${cur ? ' cur' : ''}" data-block="${b.i}">
     ${complete ? `<button class="blockhead" data-act="toggle-block" data-i="${b.i}" aria-expanded="${!folded}">${title}<span class="small muted">${folded ? 'show' : 'hide'}</span></button>`
-      : `<div class="blockhead">${title}<span class="small muted">${b.sets > 1 ? done + ' of ' + b.sets + ' sets' : ''}</span></div>`}
+      : `<div class="blockhead">${title}<span class="bh-r">${b.sets > 1 ? `<span class="small muted">${done} of ${b.sets} sets</span>` : ''}${rs ? `<button class="btn chip" data-act="rest" data-v="${rs}" aria-label="Rest ${restLabel(rs)}">⏱ ${restLabel(rs)}</button>` : ''}</span></div>`}
     ${folded ? '' : b.items.map(exRow).join('')}
     ${editable && (b.id === 'warmup' || b.id === 'warmupKb') && !folded ? `<button class="linkish small" data-act="kb-warm">${b.id === 'warmupKb' ? 'Use the warm-up without kettlebell' : 'Use the kettlebell warm-up (4–8 kg)'}</button>` : ''}
     ${test}
@@ -1116,10 +1191,15 @@ function blockHtml(b, s, editable) {
     ${b.lib.interval ? `<button class="btn" data-act="interval" data-work="${b.lib.interval.work}" data-rest="${b.lib.interval.rest}" data-rounds="${b.lib.interval.rounds}">Interval timer: ${b.lib.interval.rounds} × ${b.lib.interval.work} s / ${b.lib.interval.rest} s</button>` : ''}
   </div>`;
 }
+/* Light (game week) or normal for one session: the session's own choice, else the week (game week from the calendar or the Week view). */
+const weekLight = (wi, s) => s && s.ver ? s.ver === 'light' : !!wi.light && !(s && s.full);
 function sessionCard(date, di) {
   const { day, wi } = di, s = sess(date);
-  const gameLight = wi.light && !(s && s.full), nextGame = dayInfo(addDays(date, 1)).type === 'game';
-  const fullBtn = wi.light ? `<p class="small" style="margin:6px 0 0">${s && s.full ? `Normal version chosen for today${nextGame ? ' (a game tomorrow: keep the sprints submaximal)' : ''}. <button class="linkish" data-act="full">Back to the light version</button>` : `Game week. Feeling fresh? <button class="linkish" data-act="full">Do the normal version today</button>${nextGame ? ' <span class="small muted">(game tomorrow)</span>' : ''}`}</p>` : '';
+  const gameLight = weekLight(wi, s), nextGame = dayInfo(addDays(date, 1)).type === 'game', picked = s && (s.ver || s.full);
+  const fullBtn = `<div class="seg ver" role="group" aria-label="Version">
+      <button class="btn${gameLight ? '' : ' on'}" data-act="ver" data-v="normal" aria-pressed="${!gameLight}">Normal week</button>
+      <button class="btn${gameLight ? ' on' : ''}" data-act="ver" data-v="light" aria-pressed="${gameLight}">Game week · light</button></div>
+    <p class="small muted" style="margin:4px 0 0">${!picked && wi.light ? (wi.lightAuto ? 'Set from your calendar: a game this week.' : 'Light week set in the Week view.') : picked ? 'Chosen for today.' : ''}${!gameLight && nextGame ? ' A game tomorrow: keep the sprints submaximal.' : ''}</p>`;
   const head = `<h2 style="margin-bottom:0">🏋️ ${esc(day.title)}</h2><p class="small muted" style="margin:0 0 8px">about ${s && s.short ? Math.round(day.minutes / 2) + ' min (half time)' : day.minutes + ' min'}${day.optional ? ' · optional' : ''}${day.movedFrom ? ` · moved from ${DAYNAMES[day.movedFrom]}` : ''}</p>`;
   if (day.optional && gameLight) return `<div class="card k-work">${head}<p class="muted">Dropped this week: with a midweek game or double-header the optional session is rest.</p>${fullBtn}</div>`;
   const r = s && s.readiness;
@@ -1129,7 +1209,7 @@ function sessionCard(date, di) {
       <button class="btn${r === 'light' ? ' on' : ''}" data-act="ready" data-v="light">Tired / mild symptoms</button>
       <button class="btn${r === 'unwell' ? ' on' : ''}" data-act="ready" data-v="unwell">Unwell</button>
     </div>`;
-  if (!r) return `<div class="card k-work">${head}${pick}${gameLight ? '<p class="note">Game week: the light version is planned.</p>' : ''}${fullBtn}
+  if (!r) return `<div class="card k-work">${head}${pick}${fullBtn}
     <button class="linkish" data-act="skip">Skip this session</button> · <button class="linkish" data-act="move" data-v="${date}">Move to another day</button>${s && s.status === 'skipped' ? ' <span class="pill skip">skipped</span>' : ''}</div>`;
   if (r === 'unwell') return `<div class="card k-work">${head}${pick}<div class="note"><b>Rest day.</b> Fever, body aches, chest symptoms or feeling properly unwell means no training.
     Rest, drink, sleep. Restart with the light version once you have felt normal for a full day; after a fever, wait two to three days.</div></div>`;
@@ -1140,18 +1220,64 @@ function sessionCard(date, di) {
       If the Achilles has been calm for a week (3/10 or less, not worse the next morning): <button class="linkish" data-act="step" data-v="${step + 1}">move up to step ${step + 1}</button></div>` : '';
   const done = s.status === 'done';
   const half = `<div class="row" style="margin:8px 0 0"><button class="btn${s.short ? ' on' : ''}" data-act="short" aria-pressed="${!!s.short}">⏱ ${s.short ? 'Half time: on' : 'Half time'}</button><span class="small muted">${s.short ? 'Half the sets of every block.' : 'Short on time? Do half the sets.'}</span></div>`;
+  const total = blocks.reduce((n, b) => n + b.sets, 0), dn = blocks.reduce((n, b) => n + Math.min(b.sets, (s.ticks && s.ticks[b.i]) || 0), 0);
+  /* Overview first: what today holds, then "Start workout" opens the full-screen workout, one block at a time. */
+  if (!done && !showAll.has(date)) {
+    const rows = blocks.map(b => { const t = Math.min(b.sets, (s.ticks && s.ticks[b.i]) || 0), ok = b.sets && t >= b.sets;
+      return `<li class="${ok ? 'ok' : ''}"><span>${ok ? '✓ ' : ''}${esc(b.lib.name)}${b.note ? ` <span class="small muted">${esc(b.note)}</span>` : ''}</span><span class="small muted">${b.sets > 1 ? `${t ? t + '/' : ''}${b.sets} sets` : b.sets === 1 ? (t ? '✓' : '1 round') : ''}</span></li>`; }).join('');
+    return `<div class="card k-work">${head}${pick}
+      ${half}
+      ${fullBtn}${light ? `<div class="note"><b>Light version</b>: about half the sets, no accelerations or intervals.${gameLight ? ' (Game week.)' : ''}</div>` : ''}
+      ${stepNote}
+      <ol class="ovlist">${rows}</ol>
+      ${dn ? `<div class="prog"><i style="width:${total ? Math.round(dn / total * 100) : 0}%"></i></div><p class="small muted" style="margin:0 0 4px">${dn} of ${total} sets done</p>` : ''}
+      <button class="btn primary big" data-act="wo-start">${dn ? '▶ Continue workout' : '▶ Start workout'}</button>
+      <p class="small" style="margin:8px 0 0"><button class="linkish" data-act="show-all">Show every exercise on this page</button> · <button class="linkish" data-act="skip">Skip</button> · <button class="linkish" data-act="move" data-v="${date}">Move</button></p></div>`
+      + (wo.date === date ? workoutScreen(date, s, blocks, total, dn) : '');
+  }
   return `<div class="card k-work">${head}${pick}
+    ${!done ? '<p class="small" style="margin:6px 0 0"><button class="linkish" data-act="show-all">Back to the overview</button></p>' : ''}
     ${half}
-    ${light ? `<div class="note"><b>Light version</b>: about half the sets, no accelerations or intervals.${gameLight ? ' (Game week.)' : ''}</div>` : ''}${fullBtn}
+    ${fullBtn}${light ? `<div class="note"><b>Light version</b>: about half the sets, no accelerations or intervals.${gameLight ? ' (Game week.)' : ''}</div>` : ''}
     ${stepNote}
     ${(() => { const total = blocks.reduce((n, b) => n + b.sets, 0), dn = blocks.reduce((n, b) => n + Math.min(b.sets, (s.ticks && s.ticks[b.i]) || 0), 0);
       return `<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${dn}"><i style="width:${total ? Math.round(dn / total * 100) : 0}%"></i></div><p class="small muted" style="margin:0 0 4px">${dn} of ${total} sets done</p>`; })()}
-    ${blocks.map(b => blockHtml(b, s, true)).join('')}
+    ${(() => { const cur = done ? null : blocks.find(b => b.sets > 0 && ((s.ticks && s.ticks[b.i]) || 0) < b.sets); return blocks.map(b => blockHtml(b, s, true, b === cur)).join(''); })()}
     <div class="block"><label class="small muted" for="notes">Notes</label><textarea id="notes" data-field="notes" style="min-height:64px" placeholder="How it went, weights, anything to remember">${esc(s.notes || '')}</textarea></div>
     <div class="row" style="margin-top:10px">
       <button class="btn primary" style="flex:1" data-act="finish">${done ? '✓ Session done (tap to reopen)' : 'Finish session'}</button>
       ${done ? '' : `<button class="btn" data-act="skip">${s.status === 'skipped' ? 'Skipped (tap to undo)' : 'Skip'}</button><button class="btn" data-act="move" data-v="${date}">Move</button>`}
     </div></div>`;
+}
+/* Full-screen workout: one block at a time (the first unfinished one, or the one you moved to), its sets big, and the timers. */
+const showAll = new Set();
+const wo = Object.assign({ date: null, idx: null }, (() => { try { return JSON.parse(sessionStorage.getItem('wo') || '{}'); } catch (e) { return {}; } })());
+const woSave = () => { try { sessionStorage.setItem('wo', JSON.stringify(wo)); } catch (e) {} };
+const woFirstOpen = (blocks, s, from = 0) => { const i = blocks.findIndex((b, j) => j >= from && b.sets > 0 && ((s.ticks && s.ticks[b.i]) || 0) < b.sets); return i; };
+function woIndex(blocks, s) {
+  if (wo.idx != null && wo.idx < blocks.length) return wo.idx;
+  const i = woFirstOpen(blocks, s); return i < 0 ? blocks.length - 1 : i;
+}
+function timerButtons(d) {
+  const ivs = blocksOn(d).filter(b => b.lib.interval).map(b => b.lib.interval), list = ivs.length ? ivs : [{ work: 30, rest: 60, rounds: 6 }, ...ivPresets().slice(0, 1)];
+  return `<span class="dk-l">⏱</span>${[45, 60, 90, 120].map(n => `<button class="btn" data-act="rest" data-v="${n}">${restLabel(n)}</button>`).join('')}
+    ${list.map(p => `<button class="btn" data-act="interval" data-go="1" data-work="${p.work}" data-rest="${p.rest}" data-rounds="${p.rounds}" data-pid="${esc(p.id || '')}" aria-label="Intervals ${ivLabel(p)}">${p.rounds}×${p.work}/${p.rest}</button>`).join('')}
+    <button class="btn" data-act="interval" data-work="30" data-rest="60" data-rounds="6" aria-label="Custom interval timer">+</button>`;
+}
+function workoutScreen(date, s, blocks, total, dn) {
+  const i = woIndex(blocks, s), b = blocks[i], allDone = woFirstOpen(blocks, s) < 0;
+  const t = Math.min(b.sets, (s.ticks && s.ticks[b.i]) || 0), blockDone = b.sets && t >= b.sets;
+  const nextLabel = i < blocks.length - 1 ? `Next: ${esc(blocks[i + 1].lib.name)} ›` : '';
+  return `<div id="woScreen" role="dialog" aria-modal="true" aria-label="Workout">
+    <div class="wo-top"><button class="btn" data-act="wo-close">✕ Overview</button><span class="small muted">Block ${i + 1} of ${blocks.length} · ${dn}/${total} sets</span></div>
+    <div class="prog"><i style="width:${total ? Math.round(dn / total * 100) : 0}%"></i></div>
+    <div class="wo-body">${blockHtml(b, s, true, !blockDone).replace('class="block', 'class="block wo')}
+      ${blockDone && !allDone ? `<p class="wo-msg">✓ Block done${t && restFor(b) ? '. Rest, then go on.' : '.'}</p>` : ''}
+      ${allDone ? `<div class="wo-fin"><p class="wo-msg">✓ All sets done. Well played.</p>
+        <label class="small muted" for="notes">Notes</label><textarea id="notes" data-field="notes" style="min-height:64px" placeholder="How it went, weights, anything to remember">${esc(s.notes || '')}</textarea>
+        <button class="btn primary big" data-act="finish">Finish session</button></div>` : ''}</div>
+    <div class="wo-nav"><button class="btn" data-act="wo-prev" ${i ? '' : 'disabled'}>‹ Back</button>${nextLabel ? `<button class="btn${blockDone ? ' primary' : ''}" data-act="wo-next">${nextLabel}</button>` : allDone ? '' : `<button class="btn primary" data-act="finish">Finish session</button>`}</div>
+    <div class="wo-timers">${timerButtons(date)}</div></div>`;
 }
 function achillesCard(date, type) {
   const adv = painAdvice(date), step = achStep();
@@ -1169,13 +1295,15 @@ function coreCard(date) {
   const list = ph && ph.lines.length
     ? ph.lines.map((l, i) => `<label class="check"><input type="checkbox" data-act="core-check" data-i="${i}" ${c.checked && c.checked.includes(i) ? 'checked' : ''}><span>${repTag(ph, i)}${esc(l)}</span></label>`).join('')
     : `<p class="muted small">No list yet. Paste your Google Keep note on the <button class="linkish" data-tab="physio">Physio core</button> screen.</p>`;
+  if (c.rounds > 0 && !openCore.has(date)) return `<div class="card k-core"><div class="spread"><h2>✚ Physio core ✓</h2><span class="small muted">${days} of 7 days this week</span></div>
+    <div class="row"><span><b>${c.rounds}</b> ${c.rounds === 1 ? 'round' : 'rounds'} today</span><button class="btn" data-act="core-round">+ Round</button><button class="linkish" data-act="core-open">Show the list</button></div></div>`;
   return `<div class="card k-core"><div class="spread"><h2>✚ Physio core</h2><span class="small muted">${days} of 7 days this week</span></div>
     ${list}
     ${ph && ph.lines.length ? '<p class="small muted" style="margin:6px 0 0">Tick every box and the round is counted and the ticks are cleared.</p>' : ''}
     <div class="row" style="margin-top:8px">
       <button class="btn primary" data-act="core-round">+ Round done</button>
       <span><b>${c.rounds}</b> ${c.rounds === 1 ? 'round' : 'rounds'} today</span>
-      ${c.rounds ? '<button class="btn" data-act="core-undo" aria-label="Remove one round">− Round</button>' : ''}
+      ${c.rounds ? '<button class="btn" data-act="core-undo" aria-label="Remove one round">− Round</button>' : ''}${c.rounds ? '<button class="linkish" data-act="core-open">Fold</button>' : ''}
     </div></div>`;
 }
 /* Where the yoga button goes: your own Down Dog share link if set (opens the app on iOS and Android);
@@ -1237,6 +1365,8 @@ function timersCard() {
     <label class="check"><input type="checkbox" data-act="set" data-k="keepAwake" ${settings.keepAwake ? 'checked' : ''}><span>Keep the screen awake${'wakeLock' in navigator ? '' : ' (not supported in this browser)'}</span></label>
     <label class="check"><input type="checkbox" data-act="set" data-k="sound" ${settings.sound ? 'checked' : ''}><span>Sounds on</span></label></details></div>`;
 }
+/* A card folded to its title line until tapped (Welcome back, Plan next week). */
+const fold = html => !html ? '' : html.replace(/<h2>(.*?)<\/h2>/, '<details class="fold"><summary><h2>$1</h2><span class="small muted">open</span></summary>').replace(/<\/div>\s*$/, '</details></div>');
 function renderToday() {
   const date = viewDate, di = dayInfo(date), { wi, type } = di, isToday = date === todayIso();
   const wk = pausedOn(date) ? `<p class="muted" style="margin:2px 0 0">Plan paused since ${fmtDate(data.pause.since)}. Physio core and yoga keep going.</p>`
@@ -1254,7 +1384,7 @@ function renderToday() {
   const mon = mondayOf(date), today = todayIso();
   const strip = DAYKEYS.map((k, i) => {
     const d = addDays(mon, i), t = dayInfo(d), s = data.sessions[d];
-    const dot = s && s.status === 'done' ? 'dn' : s && (s.status === 'skipped' || s.readiness === 'unwell') ? 'skip' : t.type === 'session' && !(t.day.optional && t.wi.light && !(s && s.full)) ? 'session' : t.type === 'game' ? 'game' : '';
+    const dot = s && s.status === 'done' ? 'dn' : s && (s.status === 'skipped' || s.readiness === 'unwell') ? 'skip' : t.type === 'session' && !(t.day.optional && weekLight(t.wi, s)) ? 'session' : t.type === 'game' ? 'game' : '';
     const gd = t.type === 'game', gt = gd && t.day.games && t.day.games[0] ? t.day.games[0].time : '';
     // Done marks: workout, yoga, physio core. An evaluation (you supervise) shows as an eye.
     const y = data.yoga[d], marks = [], said = [];
@@ -1271,7 +1401,7 @@ function renderToday() {
   return `<div class="card top"><div class="spread"><div><div class="eyebrow">${isToday ? 'Today' : '<button class="linkish" data-act="day" data-v="0">← Back to today</button>'}</div><h2>${fmtDate(date, true)}</h2></div>
       <span class="row"><button class="btn navbtn" data-act="day" data-v="-7" aria-label="Previous week">‹</button><button class="btn navbtn" data-act="day" data-v="7" aria-label="Next week">›</button></span></div>
       <div class="strip">${strip}</div><p class="legend">Done: 🏋️ workout · 🧘 yoga · <span class="c">✚</span> physio core</p>${wk}</div>
-    ${isToday ? pauseCard() + restartCard() + planCard() + reportCard() : ''}
+    ${isToday ? pauseCard() + fold(restartCard()) + fold(planCard()) + reportCard() : ''}
     <div class="cols"><div>${main}${evalNote}${showYoga ? yogaCard(date, type) : ''}${type === 'session' ? timersCard() : ''}</div>
     <div>${coreCard(date)}${achillesCard(date, type)}${type === 'session' ? '' : timersCard()}</div></div>`;
 }
@@ -1303,8 +1433,9 @@ function dayStatus(date) {
   if (s && s.status === 'done') pill = '<span class="pill done">done</span>';
   else if (s && s.status === 'skipped') pill = '<span class="pill skip">skipped</span>';
   else if (s && s.readiness === 'unwell') pill = '<span class="pill skip">rest (unwell)</span>';
-  else if (day.optional && wi.light && !(s && s.full)) pill = '<span class="pill">dropped</span>';
-  else if (wi.light && s && s.full) pill = '<span class="pill">normal version</span>';
+  else if (day.optional && weekLight(wi, s)) pill = '<span class="pill">dropped</span>';
+  else if (wi.light && !weekLight(wi, s)) pill = '<span class="pill">normal version</span>';
+  else if (!wi.light && weekLight(wi, s)) pill = '<span class="pill">light version</span>';
   else if (s && Object.values(s.ticks || {}).some(Boolean)) pill = '<span class="pill">started</span>';
   return { label: day.title + (day.movedFrom ? ` (moved from ${DAYNAMES[day.movedFrom].slice(0, 3)})` : ''), minutes: day.minutes, pill };
 }
@@ -1369,7 +1500,7 @@ function renderPhysio() {
 function blocksOn(d) {
   const di = dayInfo(d), s = data.sessions[d];
   if (!di.day.blocks) return [];
-  return sessionBlocks(di.day, (di.wi.light && !(s && s.full)) || (s && s.readiness === 'light'), !!(s && s.short));
+  return sessionBlocks(di.day, weekLight(di.wi, s) || (s && s.readiness === 'light'), !!(s && s.short));
 }
 const kgOf = v => { const m = String(v || '').replace(',', '.').match(/\d+(\.\d+)?/); return m ? +m[0] : null; };
 /* The last weight logged for a block before a date: { d, kg, full } (full: every set was ticked that day). */
@@ -1633,12 +1764,13 @@ const rest = { end: 0, timer: null, over: false };
 const saveTimers = () => store('timers', { rest: rest.end || 0, iv: iv.start ? { start: iv.start, work: iv.work, rest: iv.rest, rounds: iv.rounds } : null });
 function restStart(secs) {
   unlockAudio(true);                                             // unlock audio on this tap
-  rest.end = Date.now() + secs * 1000; rest.over = false; restRun();
+  rest.end = Date.now() + secs * 1000; rest.total = secs; rest.over = false; restRun();
 }
 function restRun() { clearInterval(rest.timer); rest.timer = setInterval(restTick, 250); saveTimers(); restTick(); }
 /* When the rest is over the bar stays and counts the time over (red), so a long rest shows; it goes after 2 minutes or on Done. */
 function restTick() {
   const left = Math.ceil((rest.end - Date.now()) / 1000), bar = $('#restBar');
+  bigSync(left); document.body.classList.add('resting');
   if (left <= 0) {
     if (!rest.over) { rest.over = true; sound('rest'); }
     if (-left >= 120) return restStop();
@@ -1648,10 +1780,39 @@ function restTick() {
   rest.over = false; bar.hidden = false; bar.classList.remove('over'); $('#restLab').textContent = 'Rest'; $('#restLeft').textContent = mmss(left);
   $('#restBar [data-act="rest-stop"]').textContent = 'Stop';
 }
-function restStop() { rest.end = 0; rest.over = false; clearInterval(rest.timer); rest.timer = null; $('#restBar').hidden = true; saveTimers(); audioRelease(); }
+function restStop() { rest.end = 0; rest.over = false; clearInterval(rest.timer); rest.timer = null; $('#restBar').hidden = true; saveTimers(); audioRelease(); document.body.classList.remove('resting'); if ($('#bigDlg').open) $('#bigDlg').close(); dockSync(); }
+/* Big rest view: a ring that empties, digits readable from a distance; amber for the last 10 s, red when over. */
+function bigSync(left) {
+  const d = $('#bigDlg'); if (!d.open) return;
+  const over = left <= 0, pct = over ? 0 : Math.min(1, left / (rest.total || left));
+  $('#bigNum').textContent = over ? '+' + mmss(-left) : mmss(left);
+  $('#bigLab').textContent = over ? 'Rest over' : 'Rest';
+  $('#bigArc').style.strokeDashoffset = String(100 - pct * 100);
+  d.classList.toggle('warn', !over && left <= 10); d.classList.toggle('over', over);
+  $('#bigStop').textContent = over ? 'Done' : 'Stop';
+}
+$('#bigDlg').addEventListener('click', e => {
+  const a = e.target.closest('[data-big]'); if (!a) return;
+  const v = a.dataset.big;
+  if (v === 'close') $('#bigDlg').close(); else if (v === 'stop') restStop(); else restAdjust(+v);
+});
+/* Timer bar pinned above the menu while a workout is under way: rest buttons and interval presets one tap away. */
+function dockSync() {
+  const dk = $('#dock'); if (!dk) return;
+  const d = viewDate, di = settings.tab === 'today' ? dayInfo(d) : null, s = data.sessions[d];
+  const on = di && di.type === 'session' && s && s.readiness && s.readiness !== 'unwell' && s.status !== 'done' && !(di.day.optional && weekLight(di.wi, s)) && showAll.has(d);
+  if (!on) { dk.hidden = true; return; }
+  dk.innerHTML = timerButtons(d);
+  dk.hidden = false;
+}
+$('#dock').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'rest') restStart(+b.dataset.v);
+  else ivOpen(+b.dataset.work, +b.dataset.rest, +b.dataset.rounds, b.dataset.pid || '', !!b.dataset.go);
+});
 function restAdjust(sec) {
-  if (rest.over) { if (sec < 0) return; rest.end = Date.now() + sec * 1000; rest.over = false; }   // +15 after the end: 15 more seconds of rest
-  else rest.end += sec * 1000;
+  if (rest.over) { if (sec < 0) return; rest.end = Date.now() + sec * 1000; rest.total = sec; rest.over = false; }   // +15 after the end: 15 more seconds of rest
+  else { rest.end += sec * 1000; rest.total = Math.max(1, (rest.total || 0) + sec); }
   restRun();
 }
 function timersRestore() {
@@ -1661,6 +1822,7 @@ function timersRestore() {
   if (v && v.start && nowMs < v.start + (5 + v.rounds * (v.work + v.rest)) * 1000) {
     Object.assign(iv, v, { key: '', pid: '' }); ivOpen(v.work, v.rest, v.rounds, '', false);
     Object.assign(iv, v, { key: '' }); clearInterval(iv.timer); iv.timer = setInterval(ivTick, 200);
+    $('#ivDlg').classList.add('run');
     $('#ivCfg').hidden = true; $('#ivPre').hidden = true; ivTick(); saveTimers();
   }
 }
@@ -1682,6 +1844,7 @@ function ivOpen(work, restS, rounds, pid, go) {
 function ivStart() {
   Object.assign(iv, ivRead());
   unlockAudio(true);
+  $('#ivDlg').classList.add('run');
   iv.start = Date.now(); iv.key = ''; clearInterval(iv.timer); iv.timer = setInterval(ivTick, 200); saveTimers(); $('#ivCfg').hidden = true; $('#ivPre').hidden = true; $('#ivMsg').textContent = ''; ivTick();
 }
 $('#ivSave').onclick = () => {
@@ -1697,6 +1860,7 @@ $('#ivDel').onclick = () => {
 };
 function ivStop(msg) {
   clearInterval(iv.timer); iv.timer = null; iv.start = 0; saveTimers(); audioRelease();
+  $('#ivDlg').classList.remove('hard', 'run');
   $('#ivDlg').classList.remove('hard'); $('#ivCfg').hidden = false; $('#ivPre').hidden = false;
   $('#ivPhase').textContent = msg || 'Interval timer'; $('#ivBig').textContent = msg ? '✓' : ''; $('#ivBig').hidden = !msg; $('#ivRound').textContent = '';
 }
@@ -1755,6 +1919,7 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-ta
 function showTab(t) { settings.tab = t; saveSettings(); render(); window.scrollTo(0, 0); }
 $('#restBar').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'rest-big') { $('#bigDlg').showModal(); return bigSync(Math.ceil((rest.end - Date.now()) / 1000)); }
   if (a.dataset.act === 'rest-stop') restStop(); else restAdjust(a.dataset.act === 'rest-sub' ? -15 : 15);
 });
 view.addEventListener('click', async e => {
@@ -1769,15 +1934,22 @@ view.addEventListener('click', async e => {
     case 'tick': {
       const i = b.dataset.i, k = +b.dataset.k; let added = false;
       touchSession(date, s => { const cur = s.ticks[i] || 0; added = cur !== k + 1; s.ticks[i] = added ? k + 1 : k; });
-      if (added && settings.autoRest) restStart(PLAN.restSeconds || 45);
+      const bl = blocksOn(date).find(x => String(x.i) === String(i)), rs = bl ? restFor(bl) : 45;
+      if (added && settings.autoRest && rs) restStart(rs);
+      if (added && bl && k + 1 >= bl.sets && wo.date === date) setTimeout(() => { const all = blocksOn(date), s2 = sess(date) || {}, here = all.findIndex(x => x.i === bl.i), nx = woFirstOpen(all, s2, here + 1), any = woFirstOpen(all, s2); wo.idx = nx >= 0 ? nx : any >= 0 ? any : null; woSave(); render(); $('#woScreen') && $('#woScreen').scrollTo(0, 0); }, 1200);
+      else if (added && bl && k + 1 >= bl.sets) setTimeout(() => { const c = document.querySelector('.block.cur'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - 80, behavior: REDUCED() ? 'auto' : 'smooth' }); }, 60);
       break; }
+    case 'wo-start': wo.date = date; wo.idx = null; woSave(); showAll.delete(date); break;
+    case 'wo-close': wo.date = null; wo.idx = null; woSave(); break;
+    case 'wo-prev': case 'wo-next': { const bl = blocksOn(date), s = sess(date) || {}, cur = woIndex(bl, s); wo.idx = Math.max(0, Math.min(bl.length - 1, cur + (act === 'wo-next' ? 1 : -1))); woSave(); break; }
+    case 'show-all': showAll.has(date) ? showAll.delete(date) : showAll.add(date); wo.date = null; woSave(); break;
     case 'toggle-block': { const k = date + ':' + b.dataset.i; openBlocks.has(k) ? openBlocks.delete(k) : openBlocks.add(k); break; }
-    case 'finish': { let fin = false; touchSession(date, s => { s.status = s.status === 'done' ? null : 'done'; fin = !!s.status; if (fin) sound('session'); }); render(); if (fin) info(finishSummary(date)); return; }
+    case 'finish': { let fin = false; touchSession(date, s => { s.status = s.status === 'done' ? null : 'done'; fin = !!s.status; if (fin) sound('session'); }); if (fin) { wo.date = null; wo.idx = null; woSave(); } render(); if (fin) info(finishSummary(date)); return; }
     case 'use-last': touchSession(date, s => { s.weights = s.weights || {}; s.weights[b.dataset.i] = v; }); break;
     case 'report': settings.reportSeen = settings.reportSeen && settings.reportSeen > v ? settings.reportSeen : v; saveSettings(); render(); return info(reportHtml(v));
     case 'move': return openMove(v);
     case 'short': touchSession(date, s => { s.short = !s.short; }); break;
-    case 'full': touchSession(date, s => { s.full = !s.full; }); break;
+    case 'ver': touchSession(date, s => { s.ver = v; delete s.full; }); break;
     case 'kb-warm': data.kbWarm = { on: !(data.kbWarm && data.kbWarm.on), t: now() }; persist(); break;
     case 'restart': setRestart(v, +b.dataset.w || 1); break;
     case 'ease-back': setRestart(v, +b.dataset.w || 1); data.weekFlags[v] = { light: true, t: now() }; persist(); break;
@@ -1787,7 +1959,9 @@ view.addEventListener('click', async e => {
     case 'move-reset': resetMoves(v); break;
     case 'plan-ok': data.planned[v] = { t: now() }; persist(); break;
     case 'skip': touchSession(date, s => { s.status = s.status === 'skipped' ? null : 'skipped'; }); break;
-    case 'pain': setPain(date, b.dataset.field, +v); break;
+    case 'pain': openPain.delete(date + ':' + b.dataset.field); setPain(date, b.dataset.field, +v); break;
+    case 'pain-edit': openPain.add(date + ':' + b.dataset.field); break;
+    case 'core-open': openCore.has(date) ? openCore.delete(date) : openCore.add(date); break;
     case 'step': data.achilles = { step: +v, t: now() }; persist(); break;
     case 'core-round': setCore(date, c => { c.rounds = (c.rounds || 0) + 1; c.checked = []; }); sound('round'); break;
     case 'core-undo': setCore(date, c => { c.rounds = Math.max(0, (c.rounds || 0) - 1); }); break;

@@ -74,7 +74,9 @@ Open `index.html` and edit the `PLAN` object:
 - `weeks`: the week grid. Each day lists `{ block, sets, note }`; `sets` is the number of circles.
 - After the last week the app repeats weeks from `repeatFrom`.
 
-In a **game week** (light version) each session has "Do the normal version today", also for the optional session that is dropped; "Back to the light version" undoes it. It is stored per session.
+Every session has a **Normal week / Game week · light** switch. It is set by itself from the week (a game week from your calendar or the Week view selects Game week); tapping the other choice changes only that session, also for the optional session that a game week drops.
+
+On a workout day, Today shows an **overview** (blocks and sets) with **▶ Start workout**, which opens a full-screen workout: one block at a time with big set circles, its rest chip, Back/Next, and the timers along the bottom; after the last set of a block it moves on by itself, and after the last block it offers Finish session. "Show every exercise on this page" gives the old full list, where a timer bar sits above the menu (rest 45 s–2 min, the day's intervals, + for your own). Each block has a ⏱ chip with its own rest (strength 90 s, calf 45 s, accelerations 2 min), and ticking a set starts that rest. Tap the running rest bar for a full-screen countdown (amber for the last 10 s, red when over); the interval timer goes full screen while it runs. The block you are on is marked "now", and after its last set the screen moves to the next one. Scores already given, a physio core day with a round done, and the Welcome back and Plan next week cards fold to one line.
 
 **Sounds and music:** the app's sounds mix with Spotify or other music and never stop it; the iPhone silent switch then mutes them. Options → **Loud** plays timer sounds on silent too, but iPhone then stops other music while a timer runs.
 
