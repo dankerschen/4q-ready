@@ -262,6 +262,105 @@ main{padding-top:14px} .card{box-shadow:0 1px 2px rgba(60,30,0,.04)}
   :root[data-theme=graphite]{ --bg:#101214; --card:#1a1d21; --line:#2c3238; --ink:#f1f3f5; --muted:#a3acb5; --accent:#ced4da; --accent-ink:#111418; --accent-text:#e9ecef; --soft:#262b31; --chip:#23282e;
     --grad:linear-gradient(135deg,#ced4da,#f1f3f5); }
 }
+/* ================= Design system (v23): one set of colours, type and components. Later rules win. =================
+   Colour has a meaning: orange = workout / what to do now, green = done, red = pain or over time,
+   violet = yoga, teal = physio core, rose = Achilles, blue = games. Headings are dark; the colour sits in the card's top edge and icon. */
+:root{--k-work:#c2410c;--on-k:#fff;--good-text:#1e6b2e;--k-yoga:#6741d9;--k-core:#0b7285;--k-ach:#c2255c;--k-game:#1864ab;
+  --primary:#c2410c;--primary-ink:#fff;--sel:#fff1e6;--sel-line:#e8590c;--track:#efe4d6;--radius:16px;--good-soft:#e6f4ea}
+@media (prefers-color-scheme: dark){:root{--k-work:#ff922b;--on-k:#1c1105;--good-text:#69db7c;--k-yoga:#b197fc;--k-core:#3bc9db;--k-ach:#f783ac;--k-game:#74c0fc;
+  --primary:#ff922b;--primary-ink:#1c1105;--sel:#3a2712;--sel-line:#ff922b;--track:#3a2e22;--good-soft:#1d3523}}
+body{font-size:16px;line-height:1.5}
+.small{font-size:14px} .legend{font-size:12px}
+main{padding:14px 14px}
+/* cards */
+.card{border-radius:var(--radius);padding:16px;margin:0 0 14px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(60,30,0,.05)}
+.card h2{font-size:19px;line-height:1.25;margin:0 0 8px;color:var(--ink)}
+.card h3{font-size:16px;line-height:1.3;color:var(--ink)}
+.card.k-work{--k:var(--k-work)} .card.k-yoga{--k:var(--k-yoga)} .card.k-core{--k:var(--k-core)} .card.k-ach{--k:var(--k-ach)} .card.k-game{--k:var(--k-game)}
+.card.k-work,.card.k-yoga,.card.k-core,.card.k-ach,.card.k-game{border-top:5px solid var(--k)}
+.card.k-work h2,.card.k-yoga h2,.card.k-core h2,.card.k-ach h2,.card.k-game h2{color:var(--k)}
+.card.top{background:var(--card);border:1px solid var(--line);border-left:1px solid var(--line)}
+.card.top h2{font-size:22px;color:var(--ink)}
+.card h2 .muted,.card h2 .small{font-weight:400}
+/* buttons: plain, selected (filled + bold), primary (solid) */
+.btn{background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+.btn.on,.seg .btn.on{background:var(--sel);border:2px solid var(--sel-line);outline:0;font-weight:700;color:var(--ink)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-ink);font-weight:700}
+.btn.primary:disabled{opacity:.45}
+.btn.chip{background:var(--card)}
+.seg{gap:8px} .seg .btn{min-height:48px}
+.linkish,a{color:var(--k-work)}
+/* set circles: orange while you work, ticked = filled orange, block done = green */
+.circle{border:2.5px solid var(--k-work);background:var(--card)}
+.circle.on{background:var(--k-work);border-color:var(--k-work);color:var(--on-k)}
+.block.done .circle.on{background:var(--good);border-color:var(--good)}
+.block.done h3{color:var(--good)}
+.ex .reps{color:var(--k-work)}
+/* progress bars: one style everywhere; full = green */
+.prog{height:10px;background:var(--track)} .prog i{background:var(--k-work)}
+.prog:has(i[style*="width:100%"]) i{background:var(--good)}
+.wprog{display:grid;gap:6px;margin:12px 0 2px}
+.wp{display:grid;grid-template-columns:118px 1fr 44px;align-items:center;gap:8px;font-size:14px}
+.wp b{text-align:right;font-variant-numeric:tabular-nums}
+.wpbar{height:10px;border-radius:99px;background:var(--track);overflow:hidden}
+.wpbar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.wpbar.w i{background:var(--k-work)} .wpbar.c i{background:var(--k-core)} .wpbar.full i{background:var(--good)}
+/* scores */
+.score{background:var(--card)} .score.on{background:var(--k-ach);border-color:var(--k-ach);color:var(--on-k)}
+.sc{color:#fff} .sc.g{background:#1e6b2e} .sc.w{background:#9c5700} .sc.b{background:#c92a2a}
+@media (prefers-color-scheme: dark){.sc{color:#1c1105} .sc.g{background:#69db7c} .sc.w{background:#ffd43b} .sc.b{background:#ff8787}}
+/* pills and tags */
+.pill{font-size:12px;font-weight:600;padding:2px 9px}
+.pill.done{background:var(--good-soft);color:var(--good-text)} .pill.skip{background:var(--chip);color:var(--bad)}
+.tag.w{background:var(--sel);color:var(--k-work)}
+.note{background:var(--soft);border-left:4px solid var(--warn);border-radius:10px;padding:10px 12px;font-size:15px}
+/* week strip */
+.sd{border:1px solid var(--line)} .sd.gd{background:color-mix(in srgb,var(--k-game) 12%,var(--card));border-color:var(--k-game)}
+.sd.sel{border:2px solid var(--k-work);box-shadow:none} .sd.now b{color:var(--k-work)}
+.sd i.session{border-color:var(--k-work)} .sd i.dn{background:var(--good)}
+/* menu and timers */
+nav button.on{color:var(--k-work);box-shadow:inset 0 3px 0 var(--k-work)}
+#restBar{background:var(--ink);color:var(--bg)} #restBar .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25);color:var(--bg)}
+#restBar.over{background:var(--bad);color:#fff} #restBar.over .btn{color:#fff}
+#ivDlg.hard{background:var(--k-work);color:var(--on-k)}
+.gstep>b{color:var(--k-game)}
+/* ===== Readable at a distance (v23): workout screen sized for a phone on the floor 1.5–2 m away ===== */
+:root{--line:#e9d6c0}
+@media (prefers-color-scheme: dark){:root{--line:#463829}}
+.card.k-work,.card.k-yoga,.card.k-core,.card.k-ach,.card.k-game{background:linear-gradient(color-mix(in srgb,var(--k) 9%,var(--card)),var(--card) 72px)}
+.ovlist{padding-left:24px} .ovlist li{font-size:17px;padding:8px 0} .ovlist li .small{font-size:14px}
+#woScreen{background:var(--card)}
+body.wo-open #restBar{display:none!important}
+.wo-top .btn{min-height:48px;font-size:16px} .wo-top .small{font-size:15px;font-weight:600}
+#woScreen .prog{height:12px;margin:10px 0 4px}
+.wo-status{font-size:22px;font-weight:600;color:var(--muted);margin:10px 0 0} .wo-status b{font-size:34px;color:var(--ink)} .wo-status.ok{color:var(--good-text);font-size:26px;font-weight:800}
+.block.wo{padding-top:4px}
+.block.wo h3{font-size:30px;line-height:1.15;font-weight:800;color:var(--ink)}
+.block.wo .blockhead{align-items:flex-start;gap:12px}
+.block.wo .tag{font-size:14px}
+.block.wo .ex{grid-template-columns:minmax(84px,auto) 1fr 40px;align-items:center;gap:12px;padding:12px 0;min-height:64px;border-top:1px solid var(--line);font-size:21px;font-weight:600;line-height:1.25}
+.block.wo .ex .reps{font-size:26px;font-weight:800;color:var(--k-work)}
+.block.wo .ex .exi{width:34px;height:34px;line-height:32px;font-size:17px}
+.block.wo .ex .tag{font-size:13px}
+.block.wo .circle{width:76px;height:76px;font-size:32px;border-width:3px}
+.block.wo .circles{gap:14px;margin-top:6px}
+.block.wo .btn.chip{min-height:48px;font-size:18px;font-weight:700;padding:6px 14px}
+.block.wo .bh-r>.small{display:none}
+.block.wo input.short{width:120px;font-size:22px;min-height:56px;text-align:center}
+.block.wo .lastload{font-size:17px;color:var(--ink)}
+.block.wo>.btn{min-height:56px;font-size:18px;width:100%}
+#woRest{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--card);border-radius:16px;padding:10px 12px;margin:12px 0 4px}
+#woRest .wr-main{flex:1;display:flex;align-items:baseline;gap:12px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left}
+#woRest .wr-main span{font-size:18px;font-weight:600;opacity:.85} #woRest b{font-size:54px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+#woRest .wr-btns{display:flex;gap:6px} #woRest .btn{min-height:52px;min-width:56px;padding:6px 8px;font-size:17px;font-weight:700;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:var(--card)}
+#woRest.warn{background:#9c5700;color:#fff} #woRest.over{background:#c92a2a;color:#fff} #woRest.warn .btn,#woRest.over .btn{color:#fff}
+.wo-msg{font-size:22px}
+.wo-nav .btn{min-height:60px;font-size:18px;font-weight:700}
+.wo-timers .btn{min-height:52px;font-size:17px;font-weight:600}
+@media (max-width:380px){ #woRest b{font-size:46px} #woRest .btn{min-width:48px} .block.wo h3{font-size:26px} }
+.wo-body{display:flex;flex-direction:column} .wo-body>*,.block.wo>*{order:4}
+.block.wo{display:contents} .block.wo>.blockhead{order:1;margin-top:6px} .wo-status{order:2} #woRest{order:3}
+.block.wo>.spread{flex-direction:column;align-items:flex-start;gap:12px}
 </style>
 </head>
 <body>
@@ -330,7 +429,7 @@ main{padding-top:14px} .card{box-shadow:0 1px 2px rgba(60,30,0,.04)}
             Days not listed are off days. type: 'game' | 'recovery'. optional: true = optional third session.
    After the last week the app repeats weeks from `repeatFrom` until you add more weeks.
    ===================================================================================== */
-const APP_VERSION = "v22";   // keep the same as VERSION in sw.js
+const APP_VERSION = "v23";   // keep the same as VERSION in sw.js
 const PLAN = {
   startDate: '2026-11-16',            // Monday of week 1
   repeatFrom: 5,                      // after the last week, cycle weeks 5…8
@@ -1269,7 +1368,11 @@ function workoutScreen(date, s, blocks, total, dn) {
   return `<div id="woScreen" role="dialog" aria-modal="true" aria-label="Workout">
     <div class="wo-top"><button class="btn" data-act="wo-close">✕ Overview</button><span class="small muted">Block ${i + 1} of ${blocks.length} · ${dn}/${total} sets</span></div>
     <div class="prog"><i style="width:${total ? Math.round(dn / total * 100) : 0}%"></i></div>
-    <div class="wo-body">${blockHtml(b, s, true, !blockDone).replace('class="block', 'class="block wo')}
+    <div class="wo-body">
+      <div class="wo-status${blockDone ? ' ok' : ''}">${blockDone ? '✓ Block done' : b.sets > 1 ? `Set <b>${t + 1}</b> of ${b.sets}` : b.sets === 1 ? 'One round' : ''}</div>
+      <div id="woRest" class="${rest.over ? 'over' : ''}" ${rest.end ? '' : 'hidden'}><button class="wr-main" data-act="rest-big" aria-label="Show the timer big"><span id="woRestLab">${rest.over ? 'Rest over' : 'Rest'}</span><b id="woRestNum">${rest.end ? mmss(Math.max(0, Math.ceil((rest.end - Date.now()) / 1000))) : ''}</b></button>
+        <span class="wr-btns"><button class="btn" data-act="rest-sub" aria-label="15 seconds less">−15</button><button class="btn" data-act="rest-add" aria-label="15 seconds more">+15</button><button class="btn" data-act="rest-stop">${rest.over ? 'Done' : 'Stop'}</button></span></div>
+      ${blockHtml(b, s, true, !blockDone).replace('class="block', 'class="block wo')}
       ${blockDone && !allDone ? `<p class="wo-msg">✓ Block done${t && restFor(b) ? '. Rest, then go on.' : '.'}</p>` : ''}
       ${allDone ? `<div class="wo-fin"><p class="wo-msg">✓ All sets done. Well played.</p>
         <label class="small muted" for="notes">Notes</label><textarea id="notes" data-field="notes" style="min-height:64px" placeholder="How it went, weights, anything to remember">${esc(s.notes || '')}</textarea>
@@ -1279,7 +1382,7 @@ function workoutScreen(date, s, blocks, total, dn) {
 }
 function achillesCard(date, type) {
   const adv = painAdvice(date), step = achStep();
-  return `<div class="card"><div class="spread"><h2>Achilles</h2><span class="small muted">step ${step} of 4 · pain 0–10</span></div>
+  return `<div class="card k-ach"><div class="spread"><h2>Achilles</h2><span class="small muted">step ${step} of 4 · pain 0–10</span></div>
     ${scoreRow(date, 'morning', 'This morning (first steps out of bed)')}
     ${type === 'session' || type === 'game' ? scoreRow(date, 'pre', type === 'game' ? 'Before the game' : 'Before the session') + scoreRow(date, 'post', type === 'game' ? 'After the game' : 'After the session') : ''}
     ${adv ? `<div class="note"><b>Drop back a step.</b> Reason: ${esc(adv.why.join(" and "))}.
@@ -1335,7 +1438,7 @@ const GAME_STRETCH = [
 ];
 function gameRoutineCard() {
   const warm = GAME_WARM.map(s => `<div class="gstep"><b>${s.t}</b><div><span>${esc(s.title)}</span>${s.items.length ? `<ul>${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}</div></div>`).join('');
-  return `<div class="card k-work"><h2>🏀 Game warm-up and stretch</h2>
+  return `<div class="card k-game"><h2>🏀 Game warm-up and stretch</h2>
     <details><summary class="gsum"><b>Warm-up</b><span class="small muted">FIBA referee protocol, from 20 minutes before tip-off</span></summary>
       <p class="small muted" style="margin:6px 0">Two of the crew warm up outside the sideline while one watches the teams; rotate. Build the speed up gradually: the Achilles needs the first lengths easy.</p>
       ${warm}
@@ -1371,10 +1474,10 @@ function renderToday() {
     : wi.pre
     ? `<p class="muted" style="margin:2px 0 0">${startText(wi)} Until then: rest up, physio core, optional yoga.</p>`
     : `<p style="margin:2px 0 0"><b>Week ${wi.n}${wi.repeatOf ? ` (repeats week ${wi.repeatOf})` : ''} · ${esc(wi.week.title)}</b>${wi.light ? ' <span class="tag w">light: game week</span>' : ''}</p>
-       <p class="small muted" style="margin:2px 0 0">${esc(wi.week.purpose)}</p>`;
+       <p class="small muted" style="margin:2px 0 0">${esc(wi.week.purpose)}</p>${weekProgress(mondayOf(date))}`;
   let main = '';
   if (type === 'session') main = sessionCard(date, di);
-  else if (type === 'game') main = `<div class="card"><h2>Game day</h2>
+  else if (type === 'game') main = `<div class="card k-game"><h2>🏀 Game day</h2>
       ${(di.day.games || []).map(g => `<div class="game"><b>${esc(g.time || '–')}</b><span>${esc(g.title)}<span class="small muted" style="display:block">${esc([g.league, g.location].filter(Boolean).join(' · '))}</span></span></div>`).join('')}
       ${di.day.replaced ? `<p class="note">The planned session (${esc(di.day.replaced)}) is dropped: you have a game today.</p>` : ''}
       <p class="muted" style="margin:8px 0 0">No training. Warm up well before tip-off; log the Achilles before and after.</p></div>${gameRoutineCard()}`;
@@ -1393,7 +1496,7 @@ function renderToday() {
     const mk = marks.length ? `<u>${marks.join('')}</u>` : '';
     return `<button class="sd${gd ? ' gd' : ''}${d === date ? ' sel' : ''}${d === today ? ' now' : ''}" data-act="open-day" data-v="${d}" aria-label="${fmtDate(d, true)}${gd ? ', game' + (gt ? ' at ' + esc(gt) : '') : ''}${said.length ? ', ' + said.join(', ') : ''}"><span>${k[0].toUpperCase() + k[1]}</span><b>${parseDate(d).getDate()}</b>${gd ? `<em>🏀${gt ? `<small>${esc(gt)}</small>` : ''}</em>${mk}` : mk || `<i class="${dot}"></i>`}</button>`;
   }).join('');
-  const evalNote = di.evals.length ? `<div class="card"><h2>👁 Referee evaluation</h2>
+  const evalNote = di.evals.length ? `<div class="card k-game"><h2>👁 Referee evaluation</h2>
       ${di.evals.map(g => `<div class="game"><b>${esc(g.time || '–')}</b><span>${esc(g.title)}<span class="small muted" style="display:block">${esc([g.league, g.location].filter(Boolean).join(' · '))}</span></span></div>`).join('')}
       <p class="muted small" style="margin:8px 0 0">You supervise and are not on court, so this does not count as a game: training stays as planned.</p></div>` : '';
   return `<div class="card top"><div class="spread"><div><div class="eyebrow">${isToday ? 'Today' : '<button class="linkish" data-act="day" data-v="0">← Back to today</button>'}</div><h2>${fmtDate(date, true)}</h2></div>
@@ -1439,6 +1542,15 @@ function dayStatus(date) {
 }
 const openBlocks = new Set();   // finished blocks the user re-opened (finished blocks fold their exercise list)
 let weekView = null, physioEdit = null;   // physioEdit: the lines being edited on the Physio core screen
+/* This week at a glance: workouts done of planned, physio core days of 7. Full bars turn green. */
+function weekProgress(mon) {
+  const ds = DAYKEYS.map((_, i) => addDays(mon, i));
+  const planned = ds.filter(d => { const di = dayInfo(d); return di.type === 'session' && !di.day.optional; }).length;
+  const done = ds.filter(d => data.sessions[d] && data.sessions[d].status === 'done').length;
+  const core = ds.filter(d => coreOf(d).rounds > 0).length, yoga = ds.filter(d => data.yoga[d] && data.yoga[d].done).length;
+  const bar = (n, of, k, label) => `<div class="wp"><span>${label}</span><div class="wpbar ${k}${n >= of ? ' full' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="${of}" aria-valuenow="${n}"><i style="width:${of ? Math.min(100, n / of * 100) : 0}%"></i></div><b>${n}/${of}</b></div>`;
+  return `<div class="wprog">${planned ? bar(done, planned, 'w', '🏋️ Workouts') : ''}${bar(core, 7, 'c', '✚ Physio core')}${yoga ? `<div class="wp"><span>🧘 Yoga</span><span class="small muted">${yoga} ${yoga === 1 ? 'day' : 'days'}</span></div>` : ''}</div>`;
+}
 function renderWeek() {
   const mon = weekView || mondayOf(viewDate), wi = weekInfo(mon), today = todayIso();
   const rows = DAYKEYS.map((k, i) => {
@@ -1456,11 +1568,10 @@ function renderWeek() {
   return `<div class="card top"><div class="spread"><h2>${wi.pre ? (wi.restart ? 'Break' : 'Before the plan') : `Week ${wi.n}${wi.repeatOf ? ` (repeats week ${wi.repeatOf})` : ''}`}</h2>
       <span class="row"><button class="btn" data-act="week" data-v="-7" aria-label="Previous week">‹</button><button class="btn" data-act="week" data-v="7" aria-label="Next week">›</button></span></div>
     <p class="small muted" style="margin:0">${fmtDate(mon)} – ${fmtDate(addDays(mon, 6))}${wi.week ? ' · ' + esc(wi.week.title) : ''}</p>
-    ${wi.week ? `<p class="small" style="margin:6px 0">${esc(wi.week.purpose)}</p>
+    ${wi.week ? `<p class="small" style="margin:6px 0">${esc(wi.week.purpose)}</p>${weekProgress(mon)}
     <label class="check"><input type="checkbox" data-act="week-light" data-v="${mon}" ${wi.light ? 'checked' : ''}><span>Midweek game / double-header: use the lighter week${wi.lightAuto ? ' <span class="tag w">set from your calendar</span>' : ''}</span></label>` : `<p class="small">${startText(wi)}</p>`}
     ${rows}
-    ${isMoved(mon) ? `<p class="small" style="margin:8px 0 0">Workouts moved this week. <button class="linkish" data-act="move-reset" data-v="${mon}">Undo all moves</button></p>` : ''}
-    <p class="small muted" style="margin:10px 0 0">Physio core on ${coreDays} of 7 days this week.</p></div>
+    ${isMoved(mon) ? `<p class="small" style="margin:8px 0 0">Workouts moved this week. <button class="linkish" data-act="move-reset" data-v="${mon}">Undo all moves</button></p>` : ''}</div>
     <div class="card"><h2>Plan overview</h2><table>${overview}</table>
       <p class="small muted">Weeks 5–8 are an outline and will be adjusted after the week-4 test. After week ${PLAN.weeks.length} the app repeats weeks ${PLAN.repeatFrom}–${PLAN.weeks.length}.</p></div>
     <div class="card"><h2>Block library</h2><p class="small muted" style="margin:4px 0 8px">Tap an exercise for a short explanation. Blocks marked "extra" are not used in the weeks yet.</p>${lib}</div>`;
@@ -1650,7 +1761,7 @@ function renderLog() {
         <label class="small">Pull-ups<input class="tiny" id="tPull" type="number" min="0" inputmode="numeric"></label>
         <label class="small">Push-ups<input class="tiny" id="tPush" type="number" min="0" inputmode="numeric"></label>
         <button class="btn" data-act="test-add" style="align-self:flex-end">Add test</button></div></div>
-    <div class="card"><div class="spread"><h2>Achilles</h2><span class="small muted">worst score per day, last 4 weeks</span></div>
+    <div class="card k-ach"><div class="spread"><h2>Achilles</h2><span class="small muted">worst score per day, last 4 weeks</span></div>
       <div class="bars">${bars}</div>
       ${painRows ? `<table><tr><th>Date</th><th>Morning</th><th>Before</th><th>After</th></tr>${painRows}</table>` : '<p class="muted small">No scores yet.</p>'}
       <h3 style="margin-top:12px">Loading step: ${step} of 4</h3>
@@ -1769,6 +1880,7 @@ function restRun() { clearInterval(rest.timer); rest.timer = setInterval(restTic
 function restTick() {
   const left = Math.ceil((rest.end - Date.now()) / 1000), bar = $('#restBar');
   bigSync(left); document.body.classList.add('resting');
+  const wr = $('#woRest'); if (wr) { wr.hidden = false; wr.classList.toggle('over', left <= 0); wr.classList.toggle('warn', left > 0 && left <= 10); $('#woRestLab').textContent = left <= 0 ? 'Rest over' : 'Rest'; $('#woRestNum').textContent = left <= 0 ? '+' + mmss(-left) : mmss(left); wr.querySelector('[data-act="rest-stop"]').textContent = left <= 0 ? 'Done' : 'Stop'; }
   if (left <= 0) {
     if (!rest.over) { rest.over = true; sound('rest'); }
     if (-left >= 120) return restStop();
@@ -1778,7 +1890,7 @@ function restTick() {
   rest.over = false; bar.hidden = false; bar.classList.remove('over'); $('#restLab').textContent = 'Rest'; $('#restLeft').textContent = mmss(left);
   $('#restBar [data-act="rest-stop"]').textContent = 'Stop';
 }
-function restStop() { rest.end = 0; rest.over = false; clearInterval(rest.timer); rest.timer = null; $('#restBar').hidden = true; saveTimers(); audioRelease(); document.body.classList.remove('resting'); if ($('#bigDlg').open) $('#bigDlg').close(); dockSync(); }
+function restStop() { rest.end = 0; rest.over = false; clearInterval(rest.timer); rest.timer = null; $('#restBar').hidden = true; saveTimers(); audioRelease(); document.body.classList.remove('resting'); if ($('#bigDlg').open) $('#bigDlg').close(); dockSync(); if ($('#woRest')) $('#woRest').hidden = true; }
 /* Big rest view: a ring that empties, digits readable from a distance; amber for the last 10 s, red when over. */
 function bigSync(left) {
   const d = $('#bigDlg'); if (!d.open) return;
@@ -1966,6 +2078,10 @@ view.addEventListener('click', async e => {
     case 'yoga': data.yoga[date] = { done: !(data.yoga[date] && data.yoga[date].done), t: now() }; persist(); break;
     case 'routine': return info(`<h2 style="margin-top:0">Short routine (10–20 min)</h2>` + PLAN.yoga.routine.map(id => { const bl = PLAN.blocks[id]; return bl ? `<h3 style="margin:10px 0 4px">${esc(bl.name)}</h3>` + bl.items.map(it => `<div class="ex"><span class="reps">${esc(it.reps)}</span><span>${esc(it.name)}</span>${it.how || explainOf(it.name) ? `<span class="how">${esc(it.how || explainOf(it.name))}</span>` : ''}</div>`).join('') : ''; }).join(''));
     case 'rest': return restStart(+v);
+    case 'rest-sub': return restAdjust(-15);
+    case 'rest-add': return restAdjust(15);
+    case 'rest-stop': return restStop();
+    case 'rest-big': $('#bigDlg').showModal(); return bigSync(Math.ceil((rest.end - Date.now()) / 1000));
     case 'interval': return ivOpen(+b.dataset.work, +b.dataset.rest, +b.dataset.rounds, b.dataset.pid || '', !!b.dataset.go);
     case 'physio-edit': { const c = data.physio.current; physioEdit = c ? c.lines.map((name, i) => ({ name, reps: (c.reps && c.reps[i]) || '' })) : [{ name: '', reps: '' }]; break; }
     case 'pe-add': physioEdit.push({ name: '', reps: '' }); break;
