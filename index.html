@@ -361,6 +361,60 @@ body.wo-open #restBar{display:none!important}
 .wo-body{display:flex;flex-direction:column} .wo-body>*,.block.wo>*{order:4}
 .block.wo{display:contents} .block.wo>.blockhead{order:1;margin-top:6px} .wo-status{order:2} #woRest{order:3}
 .block.wo>.spread{flex-direction:column;align-items:flex-start;gap:12px}
+/* ===== v24, after comparing the top workout apps: one accent on neutral, dark workout screen, set rows, rings ===== */
+/* P3 neutral background (default theme only; the other colour themes keep theirs) */
+:root:not([data-theme]),:root[data-theme=""],:root[data-theme=orange]{--bg:#f4f4f5;--card:#fff;--line:#e4e4e7;--muted:#52525b;--chip:#f4f4f5;--track:#e4e4e7;--soft:#fff4eb}
+@media (prefers-color-scheme: dark){:root:not([data-theme]),:root[data-theme=""],:root[data-theme=orange]{--bg:#0c0c0d;--card:#18181b;--line:#2e2e33;--ink:#f4f4f5;--muted:#a1a1aa;--chip:#232327;--track:#2e2e33;--soft:#2a1d10}}
+.card{box-shadow:0 1px 2px rgba(0,0,0,.05)}
+/* P2 one accent: other kinds keep only a thin top line and their icon; titles are ink; no tinted backgrounds */
+.card.k-work,.card.k-yoga,.card.k-core,.card.k-ach,.card.k-game{background:var(--card);border-top:3px solid var(--k)}
+.card.k-work h2,.card.k-yoga h2,.card.k-core h2,.card.k-ach h2,.card.k-game h2{color:var(--ink)}
+.card.k-work{border-top-color:var(--k-work)}
+/* P5 type: heavier, tighter headings, numbers that do not jump, small uppercase labels */
+body{font-variant-numeric:tabular-nums}
+h1,h2,h3{font-weight:800;letter-spacing:-.015em}
+.eyebrow,.wo-status,#woRest .wr-main span,.sr-n,.ring span{text-transform:uppercase;letter-spacing:.06em}
+.wo-status{font-size:15px;font-weight:700;color:var(--muted)} .wo-status b{font-size:40px;vertical-align:-4px;margin:0 2px;letter-spacing:0} .wo-status.ok{font-size:18px}
+/* P6 week rings */
+.wprog{display:flex;gap:18px;align-items:center;margin:14px 0 4px}
+.ring{position:relative;display:flex;align-items:center;gap:10px}
+.ring svg{width:60px;height:60px;flex:none}
+.ring .rt{fill:none;stroke:var(--track);stroke-width:7} .ring .rf{fill:none;stroke:var(--k-work);stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .4s}
+.ring.c .rf{stroke:var(--k-core)} .ring.full .rf{stroke:var(--good)}
+.ring b{position:absolute;left:0;width:60px;top:50%;transform:translateY(-50%);text-align:center;font-size:18px;font-weight:800;line-height:1}
+.ring b small{font-size:12px;font-weight:600;color:var(--muted)}
+.ring span{font-size:12px;font-weight:700;color:var(--muted);max-width:64px;line-height:1.2}
+.ring.y b.yn{position:static;width:auto;transform:none;font-size:22px;color:var(--k-yoga)}
+/* P7 pinned Start workout */
+#startBar{position:fixed;left:10px;right:10px;bottom:calc(72px + var(--sab));z-index:6}
+#startBar .btn{width:100%;min-height:56px;font-size:18px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+body.resting #startBar,body.wo-open #startBar{display:none}
+/* P1 the workout screen is always dark */
+#woScreen{color-scheme:dark;--bg:#0c0c0d;--card:#0c0c0d;--ink:#f4f4f5;--muted:#a1a1aa;--line:#2e2e33;--chip:#1c1c1f;--track:#2e2e33;
+  --k-work:#ff922b;--primary:#ff922b;--primary-ink:#1c1105;--on-k:#1c1105;--good:#40c057;--good-text:#69db7c;--good-soft:#16301d;--sel:#3a2712;--sel-line:#ff922b;--accent:#ff922b;--accent-text:#ffb454;--soft:#2a1d10;
+  background:#0c0c0d;color:#f4f4f5}
+#woScreen .btn{background:#1c1c1f;border-color:#34343a;color:#f4f4f5} #woScreen .btn.primary{background:#ff922b;border-color:#ff922b;color:#1c1105}
+#woScreen .tag{background:#2a1d10;color:#ffb454} #woScreen .exi{border-color:#34343a;color:#d4d4d8}
+#woScreen input{background:#1c1c1f;border-color:#3f3f46;color:#f4f4f5}
+#woRest{background:#f4f4f5;color:#0c0c0d} #woRest .btn{background:rgba(0,0,0,.08)!important;border-color:rgba(0,0,0,.18)!important;color:#0c0c0d!important}
+#woRest.warn{background:#ffd43b;color:#1c1105} #woRest.over{background:#ff6b6b;color:#1c1105} #woRest.warn .btn,#woRest.over .btn{color:#1c1105!important}
+/* P4 set rows */
+.kgline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px} .kgline label{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kgline .small{font-size:16px;color:var(--ink)}
+.setrows{display:grid;gap:8px;margin:12px 0 6px}
+.setrow{display:grid;grid-template-columns:96px 1fr 60px;align-items:center;gap:10px;min-height:68px;padding:6px 6px 6px 16px;border-radius:14px;border:2px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.setrow .sr-n{font-size:16px;font-weight:800;color:var(--muted)} .setrow .sr-m{font-size:22px;font-weight:700}
+.setrow .sr-c{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;font-size:28px;font-weight:800;border:2px solid var(--muted);color:transparent}
+.setrow.next{border-color:var(--k-work)} .setrow.next .sr-n{color:var(--k-work)} .setrow.next .sr-c{border-color:var(--k-work)}
+.setrow.on{background:var(--good-soft);border-color:var(--good)} .setrow.on .sr-n{color:var(--good-text)} .setrow.on .sr-m{color:var(--good-text);font-size:18px}
+.setrow.on .sr-c{background:var(--good);border-color:var(--good);color:#0c0c0d}
+.setrow .sr-m.hint{font-size:16px;font-weight:600;color:var(--muted)} .setrow.on .sr-m.hint{color:var(--good-text)}
+@media (max-width:380px){.setrow{grid-template-columns:80px 1fr 56px}}
+.wprog{justify-content:flex-start;gap:22px} .ring{flex-direction:column;gap:4px;align-items:center}
+.ring b{top:30px;left:50%;width:auto;transform:translate(-50%,-50%)} .ring span{max-width:none;text-align:center;font-size:11px}
+.ring.y{justify-content:flex-start} .ring.y b.yn{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--chip);transform:none;position:static}
+body:has(#startBar:not([hidden])){padding-bottom:calc(150px + var(--sab))}
+.wo-body>*,.block.wo>*{flex-shrink:0} .block.wo h3{margin:0}
 </style>
 </head>
 <body>
@@ -429,7 +483,7 @@ body.wo-open #restBar{display:none!important}
             Days not listed are off days. type: 'game' | 'recovery'. optional: true = optional third session.
    After the last week the app repeats weeks from `repeatFrom` until you add more weeks.
    ===================================================================================== */
-const APP_VERSION = "v23";   // keep the same as VERSION in sw.js
+const APP_VERSION = "v24";   // keep the same as VERSION in sw.js
 const PLAN = {
   startDate: '2026-11-16',            // Monday of week 1
   repeatFrom: 5,                      // after the last week, cycle weeks 5…8
@@ -1245,10 +1299,20 @@ function replacePhysio(lines, reps) {
 
 /* ================= Rendering ================= */
 const view = $('#view');
+/* "Start workout" stays pinned above the tab bar once the button in the card has scrolled out of view. */
+let startObs = null;
+function startBarWatch() {
+  if (startObs) { startObs.disconnect(); startObs = null; }
+  const bar = $('#startBar'), btn = bar && document.querySelector('.card [data-act="wo-start"]');
+  if (!bar || !btn || !('IntersectionObserver' in window)) return;
+  startObs = new IntersectionObserver(([e]) => { bar.hidden = e.isIntersecting; });
+  startObs.observe(btn);
+}
 function render() {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === settings.tab));
   view.innerHTML = ({ today: renderToday, week: renderWeek, physio: renderPhysio, log: renderLog }[settings.tab] || renderToday)();
   document.body.classList.toggle('wo-open', !!document.getElementById('woScreen'));
+  startBarWatch();
   dockSync();
 }
 /* A score already given shows as one line ("2/10 · change"); tapping change brings the 0–10 buttons back. */
@@ -1267,7 +1331,8 @@ const REST = { calf1: 45, calf2: 45, calf3: 45, calf4: 45, calfIso: 60, kbStr: 9
 const REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const restFor = b => b.lib.rest ?? REST[b.id] ?? 0;
 const restLabel = s => s >= 120 && s % 60 === 0 ? `${s / 60} min` : `${s} s`;
-function blockHtml(b, s, editable, cur) {
+function blockHtml(b, s, editable, cur, rows) {
+  if (rows && editable) return setRowsHtml(b, s);
   const done = (s && s.ticks && s.ticks[b.i]) || 0;
   const last = b.lib.load && editable ? lastLoad(b.id, viewDate) : null, typed = s && s.weights && s.weights[b.i];
   const lastLine = last ? `<p class="small lastload">Last time: <b>${esc(last.kg)}</b> on ${fmtDate(last.d)}${last.full ? ' · all sets done: try a little more if it felt easy' : ''}${typed ? '' : ` <button class="linkish" data-act="use-last" data-i="${b.i}" data-v="${esc(last.kg)}">Use ${esc(last.kg)}</button>`}</p>` : '';
@@ -1288,6 +1353,26 @@ function blockHtml(b, s, editable, cur) {
     ${folded ? '' : lastLine}
     <div class="spread" style="margin:8px 0"><div class="circles">${circles}</div>
       ${b.lib.load ? `<input class="short" placeholder="${last ? esc(last.kg) : 'kg used'}" data-field="weight" data-i="${b.i}" value="${esc((s && s.weights && s.weights[b.i]) || '')}" aria-label="Weight used for ${esc(b.lib.name)}">` : ''}</div>
+    ${b.lib.interval ? `<button class="btn" data-act="interval" data-work="${b.lib.interval.work}" data-rest="${b.lib.interval.rest}" data-rounds="${b.lib.interval.rounds}">Interval timer: ${b.lib.interval.rounds} × ${b.lib.interval.work} s / ${b.lib.interval.rest} s</button>` : ''}
+  </div>`;
+}
+/* Workout screen: the block's exercises, then one row per set (Set · weight · ✓), the way Hevy and Strong log sets. A ticked row turns green. */
+function setRowsHtml(b, s) {
+  const done = Math.min(b.sets, (s && s.ticks && s.ticks[b.i]) || 0), complete = done >= b.sets;
+  const last = b.lib.load ? lastLoad(b.id, viewDate) : null, kg = (s && s.weights && s.weights[b.i]) || '';
+  const rs = !complete ? restFor(b) : 0, unit = kg || (last ? last.kg : '');
+  const rows = Array.from({ length: b.sets }, (_, k) => {
+    const st = k < done ? 'on' : k === done ? 'next' : '';
+    return `<button class="setrow ${st}" data-act="tick" data-i="${b.i}" data-k="${k}" aria-pressed="${k < done}" aria-label="${esc(b.lib.name)} set ${k + 1}${k < done ? ', done' : ''}">
+      <span class="sr-n">${b.sets > 1 ? `Set ${k + 1}` : 'Round'}</span><span class="sr-m${unit ? '' : ' hint'}">${k < done ? (unit ? esc(unit) + ' · done' : 'done') : k === done ? (unit ? esc(unit) : 'tap when done') : (unit ? esc(unit) : '')}</span><span class="sr-c" aria-hidden="true">✓</span></button>`;
+  }).join('');
+  return `<div class="block wo${complete ? ' done' : ''}" data-block="${b.i}">
+    <div class="blockhead"><h3>${esc(b.lib.name)}${b.note ? ` <span class="tag">${esc(b.note)}</span>` : ''}</h3>${rs ? `<button class="btn chip" data-act="rest" data-v="${rs}" aria-label="Rest ${restLabel(rs)}">⏱ ${restLabel(rs)}</button>` : ''}</div>
+    ${b.items.map(exRow).join('')}
+    ${b.id === 'warmup' || b.id === 'warmupKb' ? `<button class="linkish small" data-act="kb-warm">${b.id === 'warmupKb' ? 'Use the warm-up without kettlebell' : 'Use the kettlebell warm-up (4–8 kg)'}</button>` : ''}
+    ${b.lib.load ? `<div class="kgline"><label>Weight<input class="short" placeholder="${last ? esc(last.kg) : 'kg'}" data-field="weight" data-i="${b.i}" value="${esc(kg)}" aria-label="Weight used for ${esc(b.lib.name)}"></label>
+      ${last ? `<span class="small">Last time <b>${esc(last.kg)}</b>${last.full ? ', all sets: try a little more' : ''}${kg ? '' : ` <button class="linkish" data-act="use-last" data-i="${b.i}" data-v="${esc(last.kg)}">Use it</button>`}</span>` : ''}</div>` : ''}
+    ${b.sets ? `<div class="setrows">${rows}</div>` : ''}
     ${b.lib.interval ? `<button class="btn" data-act="interval" data-work="${b.lib.interval.work}" data-rest="${b.lib.interval.rest}" data-rounds="${b.lib.interval.rounds}">Interval timer: ${b.lib.interval.rounds} × ${b.lib.interval.work} s / ${b.lib.interval.rest} s</button>` : ''}
   </div>`;
 }
@@ -1331,6 +1416,7 @@ function sessionCard(date, di) {
       ${dn ? `<div class="prog"><i style="width:${total ? Math.round(dn / total * 100) : 0}%"></i></div><p class="small muted" style="margin:0 0 4px">${dn} of ${total} sets done</p>` : ''}
       <button class="btn primary big" data-act="wo-start">${dn ? '▶ Continue workout' : '▶ Start workout'}</button>
       <p class="small" style="margin:8px 0 0"><button class="linkish" data-act="show-all">Show every exercise on this page</button> · <button class="linkish" data-act="skip">Skip</button> · <button class="linkish" data-act="move" data-v="${date}">Move</button></p></div>`
+      + `<div id="startBar" hidden><button class="btn primary big" data-act="wo-start">${dn ? '▶ Continue workout' : '▶ Start workout'}</button></div>`
       + (wo.date === date ? workoutScreen(date, s, blocks, total, dn) : '');
   }
   return `<div class="card k-work">${head}${pick}
@@ -1372,7 +1458,7 @@ function workoutScreen(date, s, blocks, total, dn) {
       <div class="wo-status${blockDone ? ' ok' : ''}">${blockDone ? '✓ Block done' : b.sets > 1 ? `Set <b>${t + 1}</b> of ${b.sets}` : b.sets === 1 ? 'One round' : ''}</div>
       <div id="woRest" class="${rest.over ? 'over' : ''}" ${rest.end ? '' : 'hidden'}><button class="wr-main" data-act="rest-big" aria-label="Show the timer big"><span id="woRestLab">${rest.over ? 'Rest over' : 'Rest'}</span><b id="woRestNum">${rest.end ? mmss(Math.max(0, Math.ceil((rest.end - Date.now()) / 1000))) : ''}</b></button>
         <span class="wr-btns"><button class="btn" data-act="rest-sub" aria-label="15 seconds less">−15</button><button class="btn" data-act="rest-add" aria-label="15 seconds more">+15</button><button class="btn" data-act="rest-stop">${rest.over ? 'Done' : 'Stop'}</button></span></div>
-      ${blockHtml(b, s, true, !blockDone).replace('class="block', 'class="block wo')}
+      ${blockHtml(b, s, true, !blockDone, true)}
       ${blockDone && !allDone ? `<p class="wo-msg">✓ Block done${t && restFor(b) ? '. Rest, then go on.' : '.'}</p>` : ''}
       ${allDone ? `<div class="wo-fin"><p class="wo-msg">✓ All sets done. Well played.</p>
         <label class="small muted" for="notes">Notes</label><textarea id="notes" data-field="notes" style="min-height:64px" placeholder="How it went, weights, anything to remember">${esc(s.notes || '')}</textarea>
@@ -1548,8 +1634,9 @@ function weekProgress(mon) {
   const planned = ds.filter(d => { const di = dayInfo(d); return di.type === 'session' && !di.day.optional; }).length;
   const done = ds.filter(d => data.sessions[d] && data.sessions[d].status === 'done').length;
   const core = ds.filter(d => coreOf(d).rounds > 0).length, yoga = ds.filter(d => data.yoga[d] && data.yoga[d].done).length;
-  const bar = (n, of, k, label) => `<div class="wp"><span>${label}</span><div class="wpbar ${k}${n >= of ? ' full' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="${of}" aria-valuenow="${n}"><i style="width:${of ? Math.min(100, n / of * 100) : 0}%"></i></div><b>${n}/${of}</b></div>`;
-  return `<div class="wprog">${planned ? bar(done, planned, 'w', '🏋️ Workouts') : ''}${bar(core, 7, 'c', '✚ Physio core')}${yoga ? `<div class="wp"><span>🧘 Yoga</span><span class="small muted">${yoga} ${yoga === 1 ? 'day' : 'days'}</span></div>` : ''}</div>`;
+  const ring = (n, of, k, label) => { const r = 24, c = 2 * Math.PI * r, p = of ? Math.min(1, n / of) : 0;
+    return `<div class="ring ${k}${n >= of ? ' full' : ''}" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="${of}" aria-valuenow="${n}"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="${r}" class="rt"/><circle cx="30" cy="30" r="${r}" class="rf" stroke-dasharray="${(p * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 30 30)"/></svg><b>${n}<small>/${of}</small></b><span>${label}</span></div>`; };
+  return `<div class="wprog">${planned ? ring(done, planned, 'w', 'Workouts') : ''}${ring(core, 7, 'c', 'Physio core')}${yoga ? `<div class="ring y"><b class="yn">${yoga}</b><span>Yoga ${yoga === 1 ? 'day' : 'days'}</span></div>` : ''}</div>`;
 }
 function renderWeek() {
   const mon = weekView || mondayOf(viewDate), wi = weekInfo(mon), today = todayIso();
