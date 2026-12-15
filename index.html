@@ -419,6 +419,7 @@ body.resting #startBar,body.wo-open #startBar{display:none}
 body:has(#startBar:not([hidden])){padding-bottom:calc(150px + var(--sab))}
 .wo-body>*,.block.wo>*{flex-shrink:0} .block.wo h3{margin:0}
 .addwo>.btn.big{width:100%;min-height:52px;font-size:17px;font-weight:700}
+.eqpick{display:flex;flex-wrap:wrap;gap:6px} .eqpick .btn{flex:1 1 40%;min-height:44px;font-size:15px}
 .exopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:8px 0 0;padding:12px 14px;text-align:left;min-height:60px} .exopt b{font-size:17px}
 </style>
 </head>
@@ -488,7 +489,7 @@ body:has(#startBar:not([hidden])){padding-bottom:calc(150px + var(--sab))}
             Days not listed are off days. type: 'game' | 'recovery'. optional: true = optional third session.
    After the last week the app repeats weeks from `repeatFrom` until you add more weeks.
    ===================================================================================== */
-const APP_VERSION = "v26";   // keep the same as VERSION in sw.js
+const APP_VERSION = "v27";   // keep the same as VERSION in sw.js
 const PLAN = {
   startDate: '2026-11-16',            // Monday of week 1
   repeatFrom: 5,                      // after the last week, cycle weeks 5…8
@@ -522,31 +523,31 @@ const PLAN = {
       { reps: '10', name: 'Slow calf raise, straight knee', how: '3 s up, 1 s pause, 3 s down. Hold a kettlebell once it feels easy.' },
       { reps: '10', name: 'Bent-knee calf raise', how: 'Same raise with knees bent about 30°, which targets the deeper soleus muscle.' },
       { reps: '30s', name: 'Isometric calf hold' } ] },
-    calf3: { name: 'Calf & Achilles 3', load: true, items: [
+    calf3: { name: 'Calf & Achilles 3', gym: 'gymCalf3', load: true, items: [
       { reps: '12', name: 'Calf raise holding KB, straight knee', achilles: 2, fallback: 'Slow calf raise, bodyweight' },
       { reps: '12', name: 'Bent-knee calf raise holding KB', achilles: 2, fallback: 'Bent-knee calf raise, bodyweight' },
       { reps: '6/side', name: 'Eccentric calf lower', how: 'Up on two feet, lower slowly (4 s) on one.', achilles: 2, fallback: 'Slow calf raise, two legs' } ] },
-    calf4: { name: 'Calf & Achilles 4', load: true, items: [
+    calf4: { name: 'Calf & Achilles 4', gym: 'gymCalf4', load: true, items: [
       { reps: '8/side', name: 'Single-leg calf raise', how: 'Slow and full range; hold the 12 kg in the same-side hand when 8 feels easy.', achilles: 3, fallback: 'Calf raise holding 12 kg, two legs', fallback1: 'Slow calf raise, two legs' },
       { reps: '12', name: 'Bent-knee calf raise holding 12 kg', achilles: 2, fallback: 'Bent-knee calf raise, bodyweight' },
       { reps: '8/side', name: 'Eccentric calf lower', achilles: 2, fallback: 'Slow calf raise, two legs' } ] },
     calfIso: { name: 'Calf isometrics', items: [
       { reps: '30–45s', name: 'Isometric calf hold', how: 'Mid-height, both feet. Safe two days before a game.' } ] },
-    kbStr: { name: 'KB Str. Basics', load: true, items: [
+    kbStr: { name: 'KB Str. Basics', gym: 'gymStr', load: true, items: [
       { reps: '12–14', name: '2H Swings' }, { reps: '10–12', name: 'Goblet Squats' }, { reps: '10–12', name: 'RDL' }, { reps: '10–12', name: 'Bent-Over Row' } ] },
-    kbStrSingles: { name: 'KB Str. Singles', load: true, items: [
+    kbStrSingles: { name: 'KB Str. Singles', gym: 'gymStrSingles', load: true, items: [
       { reps: '10/side', name: '1H Swing' }, { reps: '8/side', name: 'Split Squat holding KB' },
       { reps: '8/side', name: 'Single-leg RDL', how: 'Hinge on one leg, bell in the opposite hand, back flat.' }, { reps: '8/side', name: '1-arm Bent-over Row' } ] },
-    kbStrTempo: { name: 'KB Str. Tempo', load: true, items: [
+    kbStrTempo: { name: 'KB Str. Tempo', gym: 'gymStrTempo', load: true, items: [
       { reps: '14', name: '2H Swings' }, { reps: '8', name: 'Goblet Squat, 3 s down + 1 s pause' },
       { reps: '8', name: 'RDL, 3 s down' }, { reps: '8/side', name: '1-arm Row, 2 s pause at the top' } ] },
-    kbFlow1: { name: 'KB Flow 1', load: true, items: [ { reps: '8–10/side', name: 'Swing, Clean, Press, 1H Squat' } ] },
-    kbArms: { name: 'KB Arms & Core', load: true, items: [
+    kbFlow1: { name: 'KB Flow 1', gym: 'gymFull', load: true, items: [ { reps: '8–10/side', name: 'Swing, Clean, Press, 1H Squat' } ] },
+    kbArms: { name: 'KB Arms & Core', gym: 'gymArms', load: true, items: [
       { reps: '12', name: 'Curl, Halo, Pullover' }, { reps: '10–12', name: 'Floor Press' } ] },
-    mbA: { name: 'MB Complex A', load: true, items: [
+    mbA: { name: 'MB Complex A', gym: 'gymRot', load: true, items: [
       { reps: '6+6', name: 'Mace 360s', physioCheck: 'loaded rotation overhead' }, { reps: '10+10', name: 'Uppercuts' },
       { reps: '10+10', name: 'Mace Split Squat' }, { reps: '10+10', name: 'Ying Yang' } ] },
-    mbB: { name: 'MB Complex B', load: true, items: [
+    mbB: { name: 'MB Complex B', gym: 'gymRot2', load: true, items: [
       { reps: '10+10', name: 'Mace 300s' }, { reps: '10+10', name: 'Lateral Lunge' }, { reps: '5+5', name: 'Lunge Chop & Swing' },
       { reps: '10+10', name: 'Grave Digger', physioCheck: 'loaded rotation with a bent back' } ] },
     bodyweight: { name: 'Bodyweight', items: [
@@ -625,10 +626,115 @@ const PLAN = {
       { reps: '8/side', name: 'Suitcase deadlift', how: 'Bell beside one foot, hinge and stand tall without leaning towards the bell.' },
       { reps: '6–8/side', name: 'Half-kneeling press', how: 'One knee down, press the bell overhead on the side of the down knee. Ribs down, no leaning back.' },
       { reps: '20 m', name: 'Front-rack carry', how: 'Walk with the bell resting on the forearm at the shoulder, elbow in, body upright.' } ] },
+    // ---- Gym versions (v27): shown instead of the kettlebell / macebell block when Options → Equipment → Strength is "Gym".
+    gymStr: { name: 'Gym Str. Basics', load: true, rest: 90, items: [
+      { reps: '10–12', name: 'Leg press', how: 'Feet hip-width in the middle of the plate, lower until the knees are at about 90°, push through the whole foot.' },
+      { reps: '10–12', name: 'Trap-bar or barbell RDL', how: 'Soft knees, push the hips back with a flat back until the hamstrings pull, then stand tall.' },
+      { reps: '10–12', name: 'Seated cable row', how: 'Chest up, pull the handle to the lower ribs, shoulder blades together, slow return.' },
+      { reps: '12–14', name: 'Cable pull-through', how: 'Rope between the legs from a low pulley, hinge back and snap the hips forward. The gym version of the swing.' } ] },
+    gymStrSingles: { name: 'Gym Str. Singles', load: true, rest: 90, items: [
+      { reps: '8/side', name: 'Split squat with dumbbells', how: 'Long stance, both feet forward, back knee straight down. Dumbbells at the sides.' },
+      { reps: '8/side', name: 'Single-leg RDL, dumbbell', how: 'Hinge on one leg, dumbbell in the opposite hand, back flat, hips level.' },
+      { reps: '8/side', name: '1-arm cable row', how: 'Standing or half-kneeling, pull the handle to the hip without turning the trunk.' },
+      { reps: '8/side', name: 'Single-leg leg press', how: 'Light weight, one foot in the middle of the plate, slow and controlled.' } ] },
+    gymStrTempo: { name: 'Gym Str. Tempo', load: true, rest: 90, items: [
+      { reps: '8', name: 'Leg press, 3 s down + 1 s pause' }, { reps: '8', name: 'Trap-bar or barbell RDL, 3 s down' },
+      { reps: '8', name: 'Seated cable row, 2 s pause' }, { reps: '12–14', name: 'Cable pull-through' } ] },
+    gymFull: { name: 'Gym Full Body', load: true, rest: 90, items: [
+      { reps: '8–10', name: 'Dumbbell squat to press', how: 'Dumbbells at the shoulders, squat, then drive up and press them overhead in one move.' },
+      { reps: '8/side', name: 'Cable woodchop, high to low', how: 'Pull the handle diagonally down across the body, turning from the hips and upper back, arms long.', physioCheck: 'loaded rotation' } ] },
+    gymArms: { name: 'Gym Arms & Core', load: true, rest: 60, items: [
+      { reps: '12', name: 'Cable curl, triceps pushdown, dumbbell pullover' }, { reps: '10–12', name: 'Dumbbell bench press' } ] },
+    gymRot: { name: 'Gym Rotation & Legs', load: true, rest: 90, items: [
+      { reps: '10/side', name: 'Cable woodchop, high to low', physioCheck: 'loaded rotation' },
+      { reps: '10/side', name: 'Cable lift, low to high', how: 'From a low pulley, pull the handle diagonally up across the body; hips and upper back turn together.' },
+      { reps: '10/side', name: 'Lateral lunge with dumbbell', how: 'Dumbbell at the chest, step out to the side and sit back over that leg.' },
+      { reps: '10/side', name: 'Pallof press', how: 'Side-on to the cable, press the handle straight out from the chest and hold 2 s without letting it turn you.' } ] },
+    gymRot2: { name: 'Gym Rotation & Legs 2', load: true, rest: 90, items: [
+      { reps: '8/side', name: 'Half-kneeling cable chop', how: 'One knee down, pull the handle from high on one side down across the body; hips stay square, the upper back turns.', physioCheck: 'loaded rotation' },
+      { reps: '10/side', name: 'Lateral lunge with dumbbell' },
+      { reps: '10', name: 'Dumbbell RDL to row', how: 'Hinge with a flat back, row both dumbbells to the ribs at the bottom, then stand.' },
+      { reps: '20s/side', name: 'Pallof press hold' } ] },
+    gymCalf3: { name: 'Gym Calf & Achilles 3', load: true, rest: 45, items: [
+      { reps: '12', name: 'Standing calf machine, slow', how: 'Straight knees, 3 s up, 1 s pause, 3 s down, through the full range.', achilles: 2, fallback: 'Slow calf raise, bodyweight' },
+      { reps: '12', name: 'Seated calf machine, slow', how: 'Knees bent: loads the soleus, the deep calf muscle that carries much of the Achilles load. 3 s up, 3 s down.', achilles: 2, fallback: 'Bent-knee calf raise, bodyweight' },
+      { reps: '6/side', name: 'Eccentric calf lower', how: 'Up on two feet, lower slowly (4 s) on one. On the calf machine or on the floor.', achilles: 2, fallback: 'Slow calf raise, two legs' } ] },
+    gymCalf4: { name: 'Gym Calf & Achilles 4', load: true, rest: 45, items: [
+      { reps: '8/side', name: 'Single-leg calf raise on the machine', how: 'Standing calf machine or Smith machine, one leg, slow and full range.', achilles: 3, fallback: 'Standing calf machine, two legs', fallback1: 'Slow calf raise, two legs' },
+      { reps: '12', name: 'Seated calf machine, heavy and slow', achilles: 2, fallback: 'Bent-knee calf raise, bodyweight' },
+      { reps: '8/side', name: 'Eccentric calf lower', achilles: 2, fallback: 'Slow calf raise, two legs' } ] },
+    // ---- Conditioning after the FIBA referee plan (v27). Each block is a placeholder that shows the version for
+    //      Options → Equipment → Conditioning: run, gym (bike / rower / elliptical), kettlebell or macebell.
+    engine: { name: 'Endurance', cardio: { run: 'engineRun', tread: 'engineTread', gym: 'engineGym', kb: 'engineKb', mace: 'engineMace' }, items: [] },
+    fartlek: { name: 'Fartlek', cardio: { run: 'fartlekRun', tread: 'fartlekTread', gym: 'fartlekGym', kb: 'fartlekKb', mace: 'fartlekMace' }, items: [] },
+    rsa: { name: 'Repeated sprints', cardio: { run: 'rsaRun', tread: 'rsaTread', gym: 'rsaGym', kb: 'rsaKb' }, items: [] },
+    engineRun: { name: 'Endurance run (25–35 min)', items: [
+      { reps: '5 min', name: 'Brisk walk warm-up' },
+      { reps: '20–25 min', name: 'Easy run at talking pace', how: 'FIBA base run: steady and easy, you could still talk in full sentences. Flat ground or treadmill.', achilles: 3, fallback: 'Walk-run: 2 min easy jog / 1 min walk', fallback1: 'Brisk walk, 25 min' },
+      { reps: '5 min', name: 'Easy walk cool-down' } ] },
+    engineGym: { name: 'Endurance on a machine (30 min)', items: [
+      { reps: '5 min', name: 'Easy start on the bike, rower or elliptical' },
+      { reps: '20–25 min', name: 'Steady bike, rower or elliptical', how: 'An even effort you could hold for an hour: breathing deeper, still able to talk. The elliptical is the closest to running.' },
+      { reps: '5 min', name: 'Easy finish' } ] },
+    engineKb: { name: 'Endurance with the kettlebell (20 min)', interval: { work: 30, rest: 30, rounds: 20 }, items: [
+      { reps: '20 min', name: 'Every minute: 8–10 two-hand swings, then march', how: 'Start of each minute: 8–10 smooth swings with the 12 kg, then march on the spot or hold the bell at the chest until the next minute. Steady, never gasping.' },
+      { reps: '3 min', name: 'Easy walk cool-down' } ] },
+    engineMace: { name: 'Endurance with the macebell (16 min)', interval: { work: 30, rest: 30, rounds: 16 }, items: [
+      { reps: '16×', name: '30 s mace flow / 30 s march', how: 'Light mace. Flow 360s, uppercuts and lateral lunges together, smooth rather than fast; march on the spot in the 30 s off.', physioCheck: 'loaded rotation overhead' },
+      { reps: '3 min', name: 'Easy walk cool-down' } ] },
+    engineTread: { name: 'Endurance on the treadmill (30 min)', items: [
+      { reps: '5 min', name: 'Brisk walk warm-up, 1 % incline' },
+      { reps: '20–25 min', name: 'Easy treadmill run at talking pace', how: 'FIBA base run on the belt: 1 % incline (feels like flat ground outside), steady speed you could keep for an hour, still able to talk.', achilles: 3, fallback: 'Treadmill walk-run: 2 min easy jog / 1 min walk', fallback1: 'Brisk incline walk, 25 min (5–8 %)' },
+      { reps: '5 min', name: 'Easy walk cool-down' } ] },
+    fartlekTread: { name: 'Fartlek on the treadmill (25 min)', intense: true, lightAlt: 'engineTread', interval: { work: 60, rest: 120, rounds: 5 }, items: [
+      { reps: '7 min', name: 'Easy treadmill jog, 1 % incline', achilles: 3, fallback: 'Brisk treadmill walk, 7 min' },
+      { reps: '5×', name: '1 min faster / 2 min easy (speed buttons)', how: 'Raise the speed by about 2 km/h for the minute: strong and relaxed, not a sprint. Then back to the easy speed.', achilles: 3, fallback: 'Treadmill walk-run: 1 min jog / 2 min walk', fallback1: 'Brisk incline walk: 1 min fast / 2 min easy' },
+      { reps: '5 min', name: 'Easy jog or walk', achilles: 3, fallback: 'Easy walk, 5 min' } ] },
+    rsaTread: { name: 'Treadmill surges (RSA)', intense: true, lightAlt: 'engineTread', interval: { work: 20, rest: 60, rounds: 8 }, items: [
+      { reps: '5 min', name: 'Easy treadmill jog', achilles: 3, fallback: 'Brisk treadmill walk, 5 min' ,
+      { reps: '8×', name: '20 s fast run / 60 s walk', how: 'The belt changes speed slowly, so these are surges, not sprints: preset a fast speed (75–80 % effort) and a walking speed, switch with the buttons. Never jump on or off a moving belt.', achilles: 3, fallback: '20 s fast incline walk / 60 s easy', fallback1: '20 s brisk incline walk / 60 s easy' },
+      { reps: '3 min', name: 'Easy walk cool-down' } ] },
+    fartlekRun: { name: 'Fartlek run (25 min)', intense: true, lightAlt: 'engineRun', interval: { work: 60, rest: 120, rounds: 5 }, items: [
+      { reps: '7 min', name: 'Easy jog', achilles: 3, fallback: 'Brisk walk, 7 min' },
+      { reps: '5×', name: '1 min faster / 2 min easy', how: 'FIBA fartlek: the faster minute is a strong, relaxed run, not a sprint. Easy minutes at talking pace.', achilles: 3, fallback: 'Walk-run: 1 min jog / 2 min walk', fallback1: 'Brisk incline walk: 1 min fast / 2 min easy' },
+      { reps: '5 min', name: 'Easy jog or walk', achilles: 3, fallback: 'Easy walk, 5 min' } ] },
+    fartlekGym: { name: 'Fartlek on a machine (25 min)', intense: true, lightAlt: 'engineGym', interval: { work: 60, rest: 120, rounds: 5 }, items: [
+      { reps: '7 min', name: 'Easy bike, rower or elliptical' },
+      { reps: '5×', name: '1 min harder / 2 min easy', how: 'Resistance or pace up for the minute: hard, but you could keep going. Then back to easy.' },
+      { reps: '5 min', name: 'Easy finish' } ] },
+    fartlekKb: { name: 'Fartlek with the kettlebell (20 min)', intense: true, lightAlt: 'engineKb', interval: { work: 60, rest: 120, rounds: 5 }, items: [
+      { reps: '5 min', name: 'March, halos and light swings' },
+      { reps: '5×', name: '1 min swings / 2 min carry or march', how: 'A full minute of steady two-hand swings (12 kg), set the bell down when the form goes. Then suitcase carry or march for 2 min.' },
+      { reps: '3 min', name: 'Easy walk cool-down' } ] },
+    fartlekMace: { name: 'Fartlek with the macebell (20 min)', intense: true, lightAlt: 'engineMace', interval: { work: 60, rest: 120, rounds: 5 }, items: [
+      { reps: '5 min', name: 'Light mace flow and march' },
+      { reps: '5×', name: '1 min brisk 360s and uppercuts / 2 min slow flow', how: 'Pick up the pace for the minute, then slow figure-eights and lateral lunges for 2 min.', physioCheck: 'loaded rotation overhead' },
+      { reps: '3 min', name: 'Easy walk cool-down' } ] },
+    rsaRun: { name: 'Referee sprints (FIBA RSA)', intense: true, lightAlt: 'engineRun', rest: 120, items: [
+      { reps: '6×', name: 'Sprint 10–20 m at 75–80 %, walk back', how: 'Walking back is the only rest: the recovery stays incomplete, like a game.', achilles: 3, fallback: 'Acceleration at 70 %, 10 m, walk back', fallback1: 'Brisk walk, 10 m, walk back' },
+      { reps: '1 ladder', name: 'FIBA ladder 1×40, 2×30, 3×20, 4×10 m, walk back', achilles: 4, fallback: 'Acceleration at 70 %, 10 m, walk back', fallback1: 'Brisk walk, 10 m, walk back' },
+      { reps: '3', name: 'Court shuttle 14 m: sprint, stop, turn, back', how: 'Half a court out and back: decelerate in 2–3 steps, turn, go. The hardest drill on the Achilles.', achilles: 4, fallback: 'Shuffle-to-stop, 2/side' } ] },
+    rsaGym: { name: 'Bike sprints (RSA, no impact)', intense: true, lightAlt: 'engineGym', interval: { work: 8, rest: 52, rounds: 8 }, items: [
+      { reps: '5 min', name: 'Easy spin' },
+      { reps: '8×', name: '8 s all-out / 52 s easy', how: 'Spin or air bike, high resistance, seated. Rower works too (10 s hard). Repeated sprints without any load on the Achilles.' },
+      { reps: '3 min', name: 'Easy spin' } ] },
+    rsaKb: { name: 'Swing bursts (RSA, no impact)', intense: true, lightAlt: 'engineKb', interval: { work: 15, rest: 45, rounds: 8 }, items: [
+      { reps: '8×', name: '15 s hard swings / 45 s walk', how: 'Your heaviest bell, crisp hip snap, as many good swings as fit in 15 s. Stop the round when the bell slows.' },
+      { reps: '3 min', name: 'Easy walk cool-down' } ] },
     // Kept out of the weeks on purpose (see Physio core screen); add them back only after asking your physio.
     parked: { name: 'Parked exercises', items: [
       { reps: '4', name: 'Turkish Get-Up', physioCheck: 'long loaded lever through the trunk' },
       { reps: '30s', name: 'Superman variations', physioCheck: 'repeated low-back extension' } ] },
+  },
+  /* Conditioning sessions you can add on an off or recovery day ("+ Add a workout"), after the FIBA referee
+     training plan 2025-27: an easy base, a fartlek and repeated sprints. The equipment comes from Options. */
+  extraSessions: {
+    engine: { title: 'Endurance (FIBA base)', minutes: 30, blurb: 'Easy and steady: the engine for the 4th quarter.', blocks: [
+      { block: 'engine', sets: 1 }, { block: 'mobility', sets: 1 } ] },
+    fartlek: { title: 'Fartlek (FIBA)', minutes: 30, blurb: 'Easy with 1-minute faster pieces.', blocks: [
+      { block: 'warmup', sets: 1 }, { block: 'fartlek', sets: 1 }, { block: 'mobility', sets: 1 } ] },
+    rsa: { title: 'Repeated sprints (FIBA RSA)', minutes: 25, blurb: 'Short bursts with incomplete rest, like a game.', blocks: [
+      { block: 'warmup', sets: 1 }, { block: 'calfIso', sets: 2 }, { block: 'rsa', sets: 1 }, { block: 'mobility', sets: 1 } ] },
   },
   /* Short explanations, shown when an exercise is tapped. Looked up by exercise name (or the start of it) when
      the item above has no `how` of its own. */
@@ -836,7 +942,7 @@ function mergeData(a, b) {
   ['sessions', 'core', 'yoga', 'pain', 'tests', 'weekFlags', 'ivPresets', 'moves', 'planned', 'extra'].forEach(k => out[k] = mergeMap(a[k], b[k]));
   out.achilles = newer(a.achilles, b.achilles);
   const yl = newer(a.yogaLink, b.yogaLink); if (yl) out.yogaLink = yl;
-  ['gameCal', 'restart', 'kbWarm', 'pause'].forEach(k => { const x = newer(a[k], b[k]); if (x) out[k] = x; });
+  ['gameCal', 'restart', 'kbWarm', 'pause', 'equip'].forEach(k => { const x = newer(a[k], b[k]); if (x) out[k] = x; });
   // Physio lists: the newest "current" stays current, every other list ends up in the archive (once).
   const cur = newer(a.physio.current, b.physio.current);
   const byId = {};
@@ -972,7 +1078,7 @@ function dayInfo(dateIso) {
     else if (day.type === 'game') day = { type: 'off' };
   }
   const ex = data.extra && data.extra[dateIso];   // an extra workout you added on an off or recovery day
-  if (ex && ex.src && !day.blocks && !day.paused && day.type !== 'game') { const w = weekInfo(ex.wk).week, base = w && w.days[ex.src]; if (base && base.blocks) day = { ...base, optional: false, extra: true }; }
+  if (ex && ex.src && !day.blocks && !day.paused && day.type !== 'game') { const w = ex.src.startsWith('x:') ? null : weekInfo(ex.wk).week, base = w ? w.days[ex.src] : PLAN.extraSessions[ex.src.slice(2)]; if (base && base.blocks) day = { ...base, optional: false, extra: true }; }
   const type = day.blocks ? 'session' : (day.type || 'off');
   return { wi, day, type, evals };
 }
@@ -1088,12 +1194,19 @@ function restartCard() {
 function setRestart(start, week, from) { data.restart = start ? { start, week: week || 1, from: from || mondayOf(todayIso()), t: now() } : { start: '', t: now() }; persist(); }
 const achStep = () => Math.min(4, Math.max(1, (data.achilles && data.achilles.step) || 1));
 /* The blocks to show for a session: full or light version, with Achilles-gated drills swapped for their fallback. */
-function sessionBlocks(day, light, short) {
-  const step = achStep(), out = [];
+/* Equipment (Options): strength at home (kettlebell, macebell) or in the gym; conditioning by running, on gym machines,
+   with the kettlebell or the macebell. A done session keeps the equipment it was done with (s.eq). */
+const EQUIP = { str: { home: 'Home: kettlebell & macebell', gym: 'Gym' }, cardio: { run: 'Running outside', tread: 'Treadmill', gym: 'Gym machines: bike, rower, elliptical', kb: 'Kettlebell', mace: 'Macebell' } };
+const equip = () => ({ str: 'home', cardio: 'kb', ...(data.equip || {}) });
+function sessionBlocks(day, light, short, eq) {
+  const step = achStep(), out = []; eq = eq || equip();
   day.blocks.forEach((entry, i) => {
     let id = entry.block, lib = PLAN.blocks[id], swapped = false;
     if (!lib) return;
     if (id === 'warmup' && data.kbWarm && data.kbWarm.on) { id = 'warmupKb'; lib = PLAN.blocks[id]; }
+    if (lib.cardio) { id = lib.cardio[eq.cardio] || lib.cardio.kb; lib = PLAN.blocks[id]; }
+    let gymSwap = false;   // a gym version drops the plan's note, which gives kettlebell weights
+    if (eq.str === 'gym' && lib.gym && PLAN.blocks[lib.gym]) { id = lib.gym; lib = PLAN.blocks[id]; gymSwap = true; }
     if (light && lib.intense) { if (!lib.lightAlt || !PLAN.blocks[lib.lightAlt]) return; id = lib.lightAlt; lib = PLAN.blocks[id]; swapped = true; }
     let sets = light ? Math.max(1, Math.ceil(entry.sets / 2)) : entry.sets;
     if (short) sets = Math.max(1, Math.ceil(sets / 2));   // half time: half the sets of every block
@@ -1101,7 +1214,7 @@ function sessionBlocks(day, light, short) {
       const gated = it.achilles && step < it.achilles;
       return gated ? { ...it, name: (step === 1 && it.fallback1) || it.fallback || it.name, how: `Easier version while your Achilles step is ${step} (plan drill: ${it.name}, step ${it.achilles}).`, gated: true } : it;
     });
-    out.push({ i, id, lib, sets, items, note: swapped ? 'Light version: no accelerations' : entry.note });
+    out.push({ i, id, lib, sets, items, note: swapped ? 'Light version: no accelerations' : gymSwap ? null : entry.note });
   });
   return out;
 }
@@ -1176,6 +1289,8 @@ function applyTheme() {
   if (t === 'amber') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
   document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = THEMES[t][1]);
 }
+const equipPicker = () => { const e = equip();
+  return Object.entries({ str: 'Strength', cardio: 'Conditioning' }).map(([k, label]) => `<div class="small muted" style="margin:6px 0 4px">${label}</div><div class="eqpick">${Object.entries(EQUIP[k]).map(([v, name]) => `<button class="btn${e[k] === v ? ' on' : ''}" data-act="equip" data-k="${k}" data-v="${v}" aria-pressed="${e[k] === v}">${esc(name)}</button>`).join('')}</div>`).join(''); };
 function renderOptions() {
   if (!$('#optDlg').open) return;
   const url = calUrl(), today = todayIso(), up = calActive() ? games.list.filter(g => g.date >= today) : [];
@@ -1184,6 +1299,9 @@ function renderOptions() {
     <h3 style="margin-top:0">Colour theme</h3>
     <div class="themes">${Object.entries(THEMES).map(([id, [name, c1, c2]]) => `<button class="swatch${id === cur ? ' on' : ''}" data-act="theme" data-v="${id}" aria-pressed="${id === cur}"><i style="background:linear-gradient(135deg,${c1},${c2})"></i>${name}</button>`).join('')}</div>
     <p class="small muted" style="margin:0">Saved on this device. Light or dark follows your phone’s setting.</p>
+    <h3>Equipment</h3>
+    <p class="small muted" style="margin:4px 0 8px">What the workouts use. Strength in the gym swaps the kettlebell and macebell blocks for machines, cables and dumbbells. Conditioning sets how the added endurance, fartlek and sprint workouts are done.</p>
+    ${equipPicker()}
     <h3>Game calendar</h3>
     <p class="small muted" style="margin:4px 0 8px">Paste the link to your referee calendar (.ics or webcal). Game days then come from your calendar, and a week with a game from Monday to Friday, or with more than one game, switches to the lighter version by itself. You can still override that in the Week view.</p>
     <input id="calUrl" type="url" inputmode="url" placeholder="webcal://www.luxembourg.basketball/…/XXXXXXXX.ics" value="${esc(url === 'file' ? '' : url)}" aria-label="Calendar link">
@@ -1234,6 +1352,7 @@ $('#optBody').addEventListener('click', e => {
     if (u && !isHttps(u)) { m.textContent = 'That does not look like a link (it should start with https://).'; return; }
     data.yogaLink = { url: u, t: now() }; persist(); render(); m.textContent = u ? 'Saved.' : 'Removed; the default is used.';
   }
+  else if (act === 'equip') { data.equip = { ...equip(), [b.dataset.k]: b.dataset.v, t: now() }; persist(); render(); renderOptions(); }
   else if (act === 'app-update') appUpdate();
   else if (act === 'restart-set') { setRestart($('#rsDate').value, +$('#rsWeek').value); render(); renderOptions(); }
   else if (act === 'pause') { setPause(); render(); renderOptions(); }
@@ -1406,9 +1525,9 @@ function sessionCard(date, di) {
   if (r === 'unwell') return `<div class="card k-work">${head}${pick}<div class="note"><b>Rest day.</b> Fever, body aches, chest symptoms or feeling properly unwell means no training.
     Rest, drink, sleep. Restart with the light version once you have felt normal for a full day; after a fever, wait two to three days.</div></div>`;
   const light = gameLight || r === 'light';
-  const blocks = sessionBlocks(day, light, !!s.short);
+  const blocks = sessionBlocks(day, light, !!s.short, s.eq);
   const wantStep = wi.week.achillesStep || 1, step = achStep();
-  const stepNote = wantStep > step ? `<div class="note">This week is written for Achilles step ${wantStep}; you are on step ${step}, so harder drills show an easier version.
+  const stepNote = wantStep > step && blocks.some(b => b.items.some(i => i.gated)) ? `<div class="note">This week is written for Achilles step ${wantStep}; you are on step ${step}, so harder drills show an easier version.
       If the Achilles has been calm for a week (3/10 or less, not worse the next morning): <button class="linkish" data-act="step" data-v="${step + 1}">move up to step ${step + 1}</button></div>` : '';
   const done = s.status === 'done';
   const total = blocks.reduce((n, b) => n + b.sets, 0), dn = blocks.reduce((n, b) => n + Math.min(b.sets, (s.ticks && s.ticks[b.i]) || 0), 0);
@@ -1419,6 +1538,7 @@ function sessionCard(date, di) {
     return `<div class="card k-work">${head}${pick}
       ${light ? `<div class="note"><b>Light version</b>: about half the sets, no accelerations or intervals.${gameLight ? ' (Game week.)' : ''}</div>` : ''}
       ${stepNote}
+      ${day.blocks.some(e => { const l = PLAN.blocks[e.block]; return l && (l.cardio || l.gym); }) ? `<p class="small muted" style="margin:0 0 6px">Equipment: <b>${esc(day.blocks.some(e => (PLAN.blocks[e.block] || {}).cardio) ? EQUIP.cardio[(s.eq || equip()).cardio] : EQUIP.str[(s.eq || equip()).str])}</b>${s.eq ? '' : ' · <button class="linkish" data-act="opt-open">change</button>'}</p>` : ''}
       <ol class="ovlist">${rows}</ol>
       ${dn ? `<div class="prog"><i style="width:${total ? Math.round(dn / total * 100) : 0}%"></i></div><p class="small muted" style="margin:0 0 4px">${dn} of ${total} sets done</p>` : ''}
       <button class="btn primary big" data-act="wo-start">${dn ? '▶ Continue workout' : '▶ Start workout'}</button>
@@ -1529,6 +1649,20 @@ const GAME_STRETCH = [
   ['Calf', 'Hands on the wall, back leg straight, heel down; then bend the knee a little for the lower calf. On flat floor, never off a step (Achilles), and only a gentle pull.'],
   ['Quadriceps', 'Standing, one hand on the wall, heel to the bottom, knees together, hips forward.'],
 ];
+/* Game-day morning activation (FIBA Physical Training Manual: 3 min easy jog, 15 min run, 5 × 50 m with full recovery,
+   5 min stretching), made easier on the Achilles: build-ups only from step 3, and short. */
+function gameMorningCard() {
+  const step = achStep(), c = equip().cardio, easy = c === 'run' && step >= 3 ? 'easy jog' : c === 'tread' ? (step >= 3 ? 'easy treadmill jog' : 'brisk treadmill walk') : c === 'gym' ? 'easy bike or elliptical' : 'brisk walk or easy bike';
+  const items = [
+    ['3 min', `Get going: ${easy}`],
+    ['10–15 min', `Easy and steady: ${easy}, at talking pace`],
+    step >= 3 ? ['3–5 ×', '20 m relaxed build-ups, walk back fully (FIBA: 5 × 50 m)'] : ['2 × 30 s', 'Isometric calf hold, then 10 slow calf raises (build-ups from Achilles step 3)'],
+    ['5 min', 'Mobility: ankle rocks, hips, calf wall stretch (gentle)'] ];
+  return `<div class="card k-game"><details><summary class="gsum"><b>☀️ Morning activation</b><span class="small muted">optional · 20 min · best 5+ hours before tip-off</span></summary>
+    <p class="small muted" style="margin:6px 0">FIBA: wake the body up in the morning so it is ready later. Easy, never tiring.</p>
+    <ul class="gstretch">${items.map(([r, t]) => `<li><b>${r}</b> ${esc(t)}</li>`).join('')}</ul>
+    <p class="small muted" style="margin:6px 0 0">Source: FIBA Manual for Basketball Referees' Physical Training, "Game Day Workout". Shorter build-ups are ours, for the Achilles.</p></details></div>`;
+}
 function gameRoutineCard() {
   const warm = GAME_WARM.map(s => `<div class="gstep"><b>${s.t}</b><div><span>${esc(s.title)}</span>${s.items.length ? `<ul>${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}</div></div>`).join('');
   return `<div class="card k-game"><h2>🏀 Game warm-up and stretch</h2>
@@ -1582,13 +1716,16 @@ function extraWarnings(date) {
 }
 function addWorkoutCard(date, di) {
   if (!di.wi.week || di.day.paused || date < todayIso()) return '';
-  const opts = extraOptions(date); if (!opts.length) return '';
+  const opts = extraOptions(date);
   if (!openExtra.has(date)) return `<div class="card k-work addwo"><button class="btn big" data-act="extra-open">＋ Add a workout</button></div>`;
   const warn = extraWarnings(date);
   return `<div class="card k-work addwo"><div class="spread"><h2>＋ Add a workout</h2><button class="linkish small" data-act="extra-open">close</button></div>
     <p class="small muted" style="margin:0 0 8px">An extra session today, on top of the plan, in the normal version.</p>
     ${warn.length ? `<div class="note"><b>Careful with the Achilles:</b> ${esc(warn.join(', '))}. The tendon needs about a day between hard days; if you train anyway, pick the shortest option and keep accelerations and hops easy.</div>` : ''}
-    ${opts.map(o => `<button class="btn exopt" data-act="extra-add" data-wk="${o.wk}" data-v="${o.src}"><b>🏋️ ${esc(o.day.title)}</b><span class="small muted">about ${o.day.minutes} min${o.wk !== mondayOf(date) ? ' · from last week' : ''}</span></button>`).join('')}</div>`;
+    ${opts.map(o => `<button class="btn exopt" data-act="extra-add" data-wk="${o.wk}" data-v="${o.src}"><b>🏋️ ${esc(o.day.title)}</b><span class="small muted">about ${o.day.minutes} min${o.wk !== mondayOf(date) ? ' · from last week' : ''}</span></button>`).join('')}
+    <h3 style="margin:12px 0 4px">Conditioning <span class="small muted">FIBA referee plan</span></h3>
+    <p class="small muted" style="margin:0 0 6px">With: <b>${esc(EQUIP.cardio[equip().cardio])}</b> · <button class="linkish" data-act="opt-open">change</button></p>
+    ${Object.entries(PLAN.extraSessions).map(([k, x]) => `<button class="btn exopt" data-act="extra-add" data-wk="" data-v="x:${k}"><b>🫀 ${esc(x.title)}</b><span class="small muted">about ${x.minutes} min · ${esc(x.blurb)}${k === 'rsa' && equip().cardio === 'mace' ? ' Uses the kettlebell version.' : ''}</span></button>`).join('')}</div>`;
 }
 function renderToday() {
   const date = viewDate, di = dayInfo(date), { wi, type } = di, isToday = date === todayIso();
@@ -1602,7 +1739,7 @@ function renderToday() {
   else if (type === 'game') main = `<div class="card k-game"><h2>🏀 Game day</h2>
       ${(di.day.games || []).map(g => `<div class="game"><b>${esc(g.time || '–')}</b><span>${esc(g.title)}<span class="small muted" style="display:block">${esc([g.league, g.location].filter(Boolean).join(' · '))}</span></span></div>`).join('')}
       ${di.day.replaced ? `<p class="note">The planned session (${esc(di.day.replaced)}) is dropped: you have a game today.</p>` : ''}
-      <p class="muted" style="margin:8px 0 0">No training. Warm up well before tip-off; log the Achilles before and after.</p></div>${gameRoutineCard()}`;
+      <p class="muted" style="margin:8px 0 0">No training. Warm up well before tip-off; log the Achilles before and after.</p></div>${gameMorningCard()}${gameRoutineCard()}`;
   const showYoga = type === 'off' || type === 'recovery';
   const mon = mondayOf(date), today = todayIso();
   const strip = DAYKEYS.map((k, i) => {
@@ -1732,7 +1869,7 @@ function renderPhysio() {
 function blocksOn(d) {
   const di = dayInfo(d), s = data.sessions[d];
   if (!di.day.blocks) return [];
-  return sessionBlocks(di.day, weekLight(di.wi, s) || (s && s.readiness === 'light'), !!(s && s.short));
+  return sessionBlocks(di.day, weekLight(di.wi, s) || (s && s.readiness === 'light'), !!(s && s.short), s && s.eq);
 }
 const kgOf = v => { const m = String(v || '').replace(',', '.').match(/\d+(\.\d+)?/); return m ? +m[0] : null; };
 /* The last weight logged for a block before a date: { d, kg, full } (full: every set was ticked that day). */
@@ -2172,13 +2309,14 @@ view.addEventListener('click', async e => {
       if (added && bl && k + 1 >= bl.sets && wo.date === date) setTimeout(() => { const all = blocksOn(date), s2 = sess(date) || {}, here = all.findIndex(x => x.i === bl.i), nx = woFirstOpen(all, s2, here + 1), any = woFirstOpen(all, s2); wo.idx = nx >= 0 ? nx : any >= 0 ? any : null; woSave(); render(); $('#woScreen') && $('#woScreen').scrollTo(0, 0); }, 1200);
       else if (added && bl && k + 1 >= bl.sets) setTimeout(() => { const c = document.querySelector('.block.cur'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - 80, behavior: REDUCED() ? 'auto' : 'smooth' }); }, 60);
       break; }
+    case 'opt-open': $('#optDlg').showModal(); renderOptions(); return;
     case 'core-go': { const c = $('#coreCard'); if (c) c.scrollIntoView({ behavior: REDUCED() ? 'auto' : 'smooth', block: 'start' }); return; }
     case 'wo-start': touchSession(date, s => { if (!s.readiness) s.readiness = 'normal'; }); wo.date = date; wo.idx = null; woSave(); showAll.delete(date); break;
     case 'wo-close': wo.date = null; wo.idx = null; woSave(); break;
     case 'wo-prev': case 'wo-next': { const bl = blocksOn(date), s = sess(date) || {}, cur = woIndex(bl, s); wo.idx = Math.max(0, Math.min(bl.length - 1, cur + (act === 'wo-next' ? 1 : -1))); woSave(); break; }
     case 'show-all': showAll.has(date) ? showAll.delete(date) : showAll.add(date); wo.date = null; woSave(); break;
     case 'toggle-block': { const k = date + ':' + b.dataset.i; openBlocks.has(k) ? openBlocks.delete(k) : openBlocks.add(k); break; }
-    case 'finish': { let fin = false; touchSession(date, s => { s.status = s.status === 'done' ? null : 'done'; fin = !!s.status; if (fin) sound('session'); }); if (fin) { wo.date = null; wo.idx = null; woSave(); } render(); if (fin) info(finishSummary(date)); return; }
+    case 'finish': { let fin = false; touchSession(date, s => { s.status = s.status === 'done' ? null : 'done'; fin = !!s.status; if (fin) s.eq = equip(); else delete s.eq; if (fin) sound('session'); }); if (fin) { wo.date = null; wo.idx = null; woSave(); } render(); if (fin) info(finishSummary(date)); return; }
     case 'use-last': touchSession(date, s => { s.weights = s.weights || {}; s.weights[b.dataset.i] = v; }); break;
     case 'report': settings.reportSeen = settings.reportSeen && settings.reportSeen > v ? settings.reportSeen : v; saveSettings(); render(); return info(reportHtml(v));
     case 'move': return openMove(v);
