@@ -78,6 +78,8 @@ Every session has a **Normal week / Game week · light** switch. It is set by it
 
 **Extra workout (v25)**: on an off or recovery day, Today has "+ Add a workout" with three proposals (this week's sessions, then last week's), always the normal version. It warns when a game or another workout is the day before or after, or the Achilles was 4/10 or more this morning. An extra counts as done but not as planned (e.g. Workouts 3/2), can't be moved, and can be removed again.
 
+**Split floating bar (v26)**: once the Start button scrolls out of view, the bar above the tabs has two halves: "▶ Workout" (or "▶ Continue") opens the workout screen, "✚ Physio core" jumps to the Physio core card on Today (with a ✓ once a round is done).
+
 **Design (v24)**, after comparing the top workout apps (Hevy, Strong, Fitbod, Peloton, Ladder, Nike Training Club and others): orange is the only strong colour on a neutral background; other kinds of card keep a thin coloured top line. The workout screen is always dark and logs each set as a row (Set · weight · ✓) that turns green when ticked. This week shows as two rings (Workouts, Physio core). On workout days "Start workout" stays pinned above the tab bar while its button in the card is out of view.
 
 **Colours** have one meaning each: orange = workout and what to do now, green = done, red = pain or time over, violet = yoga, teal = physio core, rose = Achilles, blue = games. Headings are dark; the colour sits in the card's top edge and title. Today and Week show **this week's progress** (workouts done of planned, physio core days of 7); a full bar turns green.

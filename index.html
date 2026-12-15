@@ -387,7 +387,10 @@ h1,h2,h3{font-weight:800;letter-spacing:-.015em}
 .ring.y b.yn{position:static;width:auto;transform:none;font-size:22px;color:var(--k-yoga)}
 /* P7 pinned Start workout */
 #startBar{position:fixed;left:10px;right:10px;bottom:calc(72px + var(--sab));z-index:6}
-#startBar .btn{width:100%;min-height:56px;font-size:18px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#startBar{display:flex;gap:8px}
+#startBar .btn{flex:1 1 0;min-width:0;min-height:56px;font-size:18px;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap}
+#startBar .btn.core{background:var(--k-core);border-color:var(--k-core);color:var(--on-k);font-weight:700}
+#coreCard{scroll-margin-top:calc(var(--hdr,72px) + 10px)}
 body.resting #startBar,body.wo-open #startBar{display:none}
 /* P1 the workout screen is always dark */
 #woScreen{color-scheme:dark;--bg:#0c0c0d;--card:#0c0c0d;--ink:#f4f4f5;--muted:#a1a1aa;--line:#2e2e33;--chip:#1c1c1f;--track:#2e2e33;
@@ -485,7 +488,7 @@ body:has(#startBar:not([hidden])){padding-bottom:calc(150px + var(--sab))}
             Days not listed are off days. type: 'game' | 'recovery'. optional: true = optional third session.
    After the last week the app repeats weeks from `repeatFrom` until you add more weeks.
    ===================================================================================== */
-const APP_VERSION = "v25";   // keep the same as VERSION in sw.js
+const APP_VERSION = "v26";   // keep the same as VERSION in sw.js
 const PLAN = {
   startDate: '2026-11-16',            // Monday of week 1
   repeatFrom: 5,                      // after the last week, cycle weeks 5…8
@@ -1420,7 +1423,7 @@ function sessionCard(date, di) {
       ${dn ? `<div class="prog"><i style="width:${total ? Math.round(dn / total * 100) : 0}%"></i></div><p class="small muted" style="margin:0 0 4px">${dn} of ${total} sets done</p>` : ''}
       <button class="btn primary big" data-act="wo-start">${dn ? '▶ Continue workout' : '▶ Start workout'}</button>
       <p class="small" style="margin:8px 0 0"><button class="linkish" data-act="show-all">Show every exercise on this page</button> · <button class="linkish" data-act="skip">Skip</button> · ${day.extra ? `<button class="linkish" data-act="extra-remove">Remove this workout</button>` : `<button class="linkish" data-act="move" data-v="${date}">Move</button>`}</p></div>`
-      + `<div id="startBar" hidden><button class="btn primary big" data-act="wo-start">${dn ? '▶ Continue workout' : '▶ Start workout'}</button></div>`
+      + `<div id="startBar" hidden><button class="btn primary big" data-act="wo-start">${dn ? '▶ Continue' : '▶ Workout'}</button><button class="btn big core" data-act="core-go">✚ Physio core${coreOf(date).rounds ? ' ✓' : ''}</button></div>`
       + (wo.date === date ? workoutScreen(date, s, blocks, total, dn) : '');
   }
   return `<div class="card k-work">${head}${pick}
@@ -1486,9 +1489,9 @@ function coreCard(date) {
   const list = ph && ph.lines.length
     ? ph.lines.map((l, i) => `<label class="check"><input type="checkbox" data-act="core-check" data-i="${i}" ${c.checked && c.checked.includes(i) ? 'checked' : ''}><span>${repTag(ph, i)}${esc(l)}</span></label>`).join('')
     : `<p class="muted small">No list yet. Paste your Google Keep note on the <button class="linkish" data-tab="physio">Physio core</button> screen.</p>`;
-  if (c.rounds > 0 && !openCore.has(date)) return `<div class="card k-core"><div class="spread"><h2>✚ Physio core ✓</h2><span class="small muted">${days} of 7 days this week</span></div>
+  if (c.rounds > 0 && !openCore.has(date)) return `<div class="card k-core" id="coreCard"><div class="spread"><h2>✚ Physio core ✓</h2><span class="small muted">${days} of 7 days this week</span></div>
     <div class="row"><span><b>${c.rounds}</b> ${c.rounds === 1 ? 'round' : 'rounds'} today</span><button class="btn" data-act="core-round">+ Round</button><button class="linkish" data-act="core-open">Show the list</button></div></div>`;
-  return `<div class="card k-core"><div class="spread"><h2>✚ Physio core</h2><span class="small muted">${days} of 7 days this week</span></div>
+  return `<div class="card k-core" id="coreCard"><div class="spread"><h2>✚ Physio core</h2><span class="small muted">${days} of 7 days this week</span></div>
     ${list}
     ${ph && ph.lines.length ? '<p class="small muted" style="margin:6px 0 0">Tick every box and the round is counted and the ticks are cleared.</p>' : ''}
     <div class="row" style="margin-top:8px">
@@ -2169,6 +2172,7 @@ view.addEventListener('click', async e => {
       if (added && bl && k + 1 >= bl.sets && wo.date === date) setTimeout(() => { const all = blocksOn(date), s2 = sess(date) || {}, here = all.findIndex(x => x.i === bl.i), nx = woFirstOpen(all, s2, here + 1), any = woFirstOpen(all, s2); wo.idx = nx >= 0 ? nx : any >= 0 ? any : null; woSave(); render(); $('#woScreen') && $('#woScreen').scrollTo(0, 0); }, 1200);
       else if (added && bl && k + 1 >= bl.sets) setTimeout(() => { const c = document.querySelector('.block.cur'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - 80, behavior: REDUCED() ? 'auto' : 'smooth' }); }, 60);
       break; }
+    case 'core-go': { const c = $('#coreCard'); if (c) c.scrollIntoView({ behavior: REDUCED() ? 'auto' : 'smooth', block: 'start' }); return; }
     case 'wo-start': touchSession(date, s => { if (!s.readiness) s.readiness = 'normal'; }); wo.date = date; wo.idx = null; woSave(); showAll.delete(date); break;
     case 'wo-close': wo.date = null; wo.idx = null; woSave(); break;
     case 'wo-prev': case 'wo-next': { const bl = blocksOn(date), s = sess(date) || {}, cur = woIndex(bl, s); wo.idx = Math.max(0, Math.min(bl.length - 1, cur + (act === 'wo-next' ? 1 : -1))); woSave(); break; }
