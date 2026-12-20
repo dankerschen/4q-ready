@@ -385,13 +385,6 @@ h1,h2,h3{font-weight:800;letter-spacing:-.015em}
 .ring b small{font-size:12px;font-weight:600;color:var(--muted)}
 .ring span{font-size:12px;font-weight:700;color:var(--muted);max-width:64px;line-height:1.2}
 .ring.y b.yn{position:static;width:auto;transform:none;font-size:22px;color:var(--k-yoga)}
-/* P7 pinned Start workout */
-#startBar{position:fixed;left:10px;right:10px;bottom:calc(72px + var(--sab));z-index:6}
-#startBar{display:flex;gap:8px}
-#startBar .btn{flex:1 1 0;min-width:0;min-height:56px;font-size:18px;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap}
-#startBar .btn.core{background:var(--k-core);border-color:var(--k-core);color:var(--on-k);font-weight:700}
-#coreCard{scroll-margin-top:calc(var(--hdr,72px) + 10px)}
-body.resting #startBar,body.wo-open #startBar{display:none}
 /* P1 the workout screen is always dark */
 #woScreen{color-scheme:dark;--bg:#0c0c0d;--card:#0c0c0d;--ink:#f4f4f5;--muted:#a1a1aa;--line:#2e2e33;--chip:#1c1c1f;--track:#2e2e33;
   --k-work:#ff922b;--primary:#ff922b;--primary-ink:#1c1105;--on-k:#1c1105;--good:#40c057;--good-text:#69db7c;--good-soft:#16301d;--sel:#3a2712;--sel-line:#ff922b;--accent:#ff922b;--accent-text:#ffb454;--soft:#2a1d10;
@@ -416,11 +409,38 @@ body.resting #startBar,body.wo-open #startBar{display:none}
 .wprog{justify-content:flex-start;gap:22px} .ring{flex-direction:column;gap:4px;align-items:center}
 .ring b{top:30px;left:50%;width:auto;transform:translate(-50%,-50%)} .ring span{max-width:none;text-align:center;font-size:11px}
 .ring.y{justify-content:flex-start} .ring.y b.yn{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--chip);transform:none;position:static}
-body:has(#startBar:not([hidden])){padding-bottom:calc(150px + var(--sab))}
 .wo-body>*,.block.wo>*{flex-shrink:0} .block.wo h3{margin:0}
 .addwo>.btn.big{width:100%;min-height:52px;font-size:17px;font-weight:700}
 .eqpick{display:flex;flex-wrap:wrap;gap:6px} .eqpick .btn{flex:1 1 40%;min-height:44px;font-size:15px}
 .exopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:8px 0 0;padding:12px 14px;text-align:left;min-height:60px} .exopt b{font-size:17px}
+/* v28 home: big tiles, sub-page header, physio run */
+.pagehead{display:flex;align-items:center;gap:12px;margin:0 0 12px} .pagehead .btn{min-height:48px;font-size:16px;font-weight:700} .pagehead span{font-size:16px;color:var(--muted);font-weight:600}
+.tiles{display:grid;gap:12px;margin:0 0 14px}
+.tile{display:grid;grid-template-columns:52px 1fr 28px;align-items:center;gap:12px;width:100%;min-height:96px;padding:14px 16px;border-radius:var(--radius,16px);border:2px solid var(--k);background:var(--k);color:var(--on-k);font:inherit;text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.tile .t-ic{font-size:34px;text-align:center;line-height:1}
+.tile .t-tx{display:flex;flex-direction:column;gap:3px;min-width:0} .tile .t-tx b{font-size:22px;line-height:1.15} .tile .t-tx small{font-size:15px;line-height:1.3;opacity:.92}
+.tile .t-go{font-size:30px;font-weight:700;text-align:center}
+.tile.gday{--k:var(--k-game)} .tile.work{--k:var(--k-work)} .tile.core{--k:var(--k-core)} .tile.yoga{--k:var(--k-yoga)}
+.tile.done{background:var(--good-soft);border-color:var(--good);color:var(--ink)} .tile.done .t-go{color:var(--good-text)} .tile.done .t-tx small{color:var(--muted);opacity:1}
+.tile.rest,.tile.ghost{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:none} .tile.rest .t-tx small,.tile.ghost .t-tx small{color:var(--muted);opacity:1}
+.tile.ghost{border-style:dashed;--k:var(--muted)} .tile.ghost .t-ic{font-size:30px}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:8px} .more .btn{min-height:52px;font-size:16px}
+@media (min-width:700px){.tiles{grid-template-columns:1fr 1fr}}
+.btn.core{background:var(--k-core);border-color:var(--k-core);color:var(--on-k);font-weight:700}
+.bigstat{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px} .bigstat b{font-size:44px;line-height:1;color:var(--k-core)} .bigstat span{font-size:17px;color:var(--muted)}
+#woScreen.core-run .btn.primary{background:#3bc9db;border-color:#3bc9db;color:#0c0c0d}
+#woScreen.core-run{--accent:#3bc9db} #woScreen.core-run .tag{background:#12333a;color:#3bc9db}
+.card .spread>.btn.primary{white-space:nowrap}
+.cr-big{display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:55vh;padding:16px 4px}
+.cr-name{font-size:34px;line-height:1.2;margin:0;font-weight:800} .cr-reps .tag{font-size:22px;padding:6px 14px} .cr-next{font-size:18px;margin:0}
+.wkwhat{display:block;margin-top:2px;line-height:1.3}
+.aheadrow{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-top:1px solid var(--line);padding:12px 0;cursor:pointer}
+.aheadrow b{font-size:16px}
+details.card.fold>summary h2{margin:0}
+a.tile{text-decoration:none}
+/* two by two (game day): icon on top, no arrow */
+.tiles.two{grid-template-columns:1fr 1fr;gap:10px} .tiles.two .tile{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:6px;min-height:128px;padding:14px 12px;align-content:start}
+.tiles.two .tile .t-ic{text-align:left;font-size:30px} .tiles.two .tile .t-go{display:none} .tiles.two .tile .t-tx b{font-size:19px} .tiles.two .tile .t-tx small{font-size:14px}
 </style>
 </head>
 <body>
@@ -489,7 +509,7 @@ body:has(#startBar:not([hidden])){padding-bottom:calc(150px + var(--sab))}
             Days not listed are off days. type: 'game' | 'recovery'. optional: true = optional third session.
    After the last week the app repeats weeks from `repeatFrom` until you add more weeks.
    ===================================================================================== */
-const APP_VERSION = "v27";   // keep the same as VERSION in sw.js
+const APP_VERSION = "v28";   // keep the same as VERSION in sw.js
 const PLAN = {
   startDate: '2026-11-16',            // Monday of week 1
   repeatFrom: 5,                      // after the last week, cycle weeks 5…8
@@ -1302,6 +1322,9 @@ function renderOptions() {
     <h3>Equipment</h3>
     <p class="small muted" style="margin:4px 0 8px">What the workouts use. Strength in the gym swaps the kettlebell and macebell blocks for machines, cables and dumbbells. Conditioning sets how the added endurance, fartlek and sprint workouts are done.</p>
     ${equipPicker()}
+    <h3>Physio core list</h3>
+    <p class="small muted" style="margin:4px 0 8px">Paste your physio list from Google Keep, edit it, or bring back an older one.</p>
+    <div class="row"><button class="btn" data-act="physio-list-open">Open the list ›</button></div>
     <h3>Game calendar</h3>
     <p class="small muted" style="margin:4px 0 8px">Paste the link to your referee calendar (.ics or webcal). Game days then come from your calendar, and a week with a game from Monday to Friday, or with more than one game, switches to the lighter version by itself. You can still override that in the Week view.</p>
     <input id="calUrl" type="url" inputmode="url" placeholder="webcal://www.luxembourg.basketball/…/XXXXXXXX.ics" value="${esc(url === 'file' ? '' : url)}" aria-label="Calendar link">
@@ -1353,6 +1376,7 @@ $('#optBody').addEventListener('click', e => {
     data.yogaLink = { url: u, t: now() }; persist(); render(); m.textContent = u ? 'Saved.' : 'Removed; the default is used.';
   }
   else if (act === 'equip') { data.equip = { ...equip(), [b.dataset.k]: b.dataset.v, t: now() }; persist(); render(); renderOptions(); }
+  else if (act === 'physio-list-open') { $('#optDlg').close(); settings.tab = 'physioList'; saveSettings(); render(); window.scrollTo(0, 0); }
   else if (act === 'app-update') appUpdate();
   else if (act === 'restart-set') { setRestart($('#rsDate').value, +$('#rsWeek').value); render(); renderOptions(); }
   else if (act === 'pause') { setPause(); render(); renderOptions(); }
@@ -1425,24 +1449,15 @@ function replacePhysio(lines, reps) {
 
 /* ================= Rendering ================= */
 const view = $('#view');
-/* "Start workout" stays pinned above the tab bar once the button in the card has scrolled out of view. */
-let startObs = null;
-function startBarWatch() {
-  if (startObs) { startObs.disconnect(); startObs = null; }
-  const bar = $('#startBar'), btn = bar && document.querySelector('.card [data-act="wo-start"]');
-  if (!bar || !btn || !('IntersectionObserver' in window)) return;
-  startObs = new IntersectionObserver(([e]) => { bar.hidden = e.isIntersecting; });
-  startObs.observe(btn);
-}
 function render() {
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === settings.tab));
-  view.innerHTML = ({ today: renderToday, week: renderWeek, physio: renderPhysio, log: renderLog }[settings.tab] || renderToday)();
+  const navOf = { workout: 'today', yoga: 'today', yogaRoutine: 'today', gameMorning: 'today', gameWarm: 'today', physioList: 'physio' }[settings.tab] || settings.tab;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === navOf));
+  view.innerHTML = ({ today: renderToday, workout: renderWorkoutPage, yoga: renderYogaPage, yogaRoutine: renderYogaRoutine, gameMorning: renderGameMorning, gameWarm: renderGameWarm, week: renderWeek, physio: renderPhysio, physioList: renderPhysioList, log: renderLog }[settings.tab] || renderToday)();
   document.body.classList.toggle('wo-open', !!document.getElementById('woScreen'));
-  startBarWatch();
   dockSync();
 }
 /* A score already given shows as one line ("2/10 · change"); tapping change brings the 0–10 buttons back. */
-const openPain = new Set(), openCore = new Set();
+const openPain = new Set();
 const painCls = n => n <= 2 ? 'g' : n <= 5 ? 'w' : 'b';
 const scoreRow = (date, field, label) => {
   const cur = (data.pain[date] || {})[field];
@@ -1543,7 +1558,6 @@ function sessionCard(date, di) {
       ${dn ? `<div class="prog"><i style="width:${total ? Math.round(dn / total * 100) : 0}%"></i></div><p class="small muted" style="margin:0 0 4px">${dn} of ${total} sets done</p>` : ''}
       <button class="btn primary big" data-act="wo-start">${dn ? '▶ Continue workout' : '▶ Start workout'}</button>
       <p class="small" style="margin:8px 0 0"><button class="linkish" data-act="show-all">Show every exercise on this page</button> · <button class="linkish" data-act="skip">Skip</button> · ${day.extra ? `<button class="linkish" data-act="extra-remove">Remove this workout</button>` : `<button class="linkish" data-act="move" data-v="${date}">Move</button>`}</p></div>`
-      + `<div id="startBar" hidden><button class="btn primary big" data-act="wo-start">${dn ? '▶ Continue' : '▶ Workout'}</button><button class="btn big core" data-act="core-go">✚ Physio core${coreOf(date).rounds ? ' ✓' : ''}</button></div>`
       + (wo.date === date ? workoutScreen(date, s, blocks, total, dn) : '');
   }
   return `<div class="card k-work">${head}${pick}
@@ -1563,6 +1577,8 @@ function sessionCard(date, di) {
 const showAll = new Set();
 const wo = Object.assign({ date: null, idx: null }, (() => { try { return JSON.parse(sessionStorage.getItem('wo') || '{}'); } catch (e) { return {}; } })());
 const woSave = () => { try { sessionStorage.setItem('wo', JSON.stringify(wo)); } catch (e) {} };
+// A new start of the app opens on Today, unless a workout is under way.
+if (['workout', 'yoga', 'yogaRoutine', 'gameMorning', 'gameWarm', 'physioList'].includes(settings.tab) && !wo.date) settings.tab = 'today';
 const woFirstOpen = (blocks, s, from = 0) => { const i = blocks.findIndex((b, j) => j >= from && b.sets > 0 && ((s.ticks && s.ticks[b.i]) || 0) < b.sets); return i; };
 function woIndex(blocks, s) {
   if (wo.idx != null && wo.idx < blocks.length) return wo.idx;
@@ -1603,23 +1619,6 @@ function achillesCard(date, type) {
       ${adv.physio ? '<br><b>Check with your physio</b>: two flagged days in a row, or pain above 5/10.' : ''}</div>` : ''}
   </div>`;
 }
-function coreCard(date) {
-  const ph = data.physio.current, c = coreOf(date), mon = mondayOf(date);
-  const days = DAYKEYS.filter((_, i) => coreOf(addDays(mon, i)).rounds > 0).length;
-  const list = ph && ph.lines.length
-    ? ph.lines.map((l, i) => `<label class="check"><input type="checkbox" data-act="core-check" data-i="${i}" ${c.checked && c.checked.includes(i) ? 'checked' : ''}><span>${repTag(ph, i)}${esc(l)}</span></label>`).join('')
-    : `<p class="muted small">No list yet. Paste your Google Keep note on the <button class="linkish" data-tab="physio">Physio core</button> screen.</p>`;
-  if (c.rounds > 0 && !openCore.has(date)) return `<div class="card k-core" id="coreCard"><div class="spread"><h2>✚ Physio core ✓</h2><span class="small muted">${days} of 7 days this week</span></div>
-    <div class="row"><span><b>${c.rounds}</b> ${c.rounds === 1 ? 'round' : 'rounds'} today</span><button class="btn" data-act="core-round">+ Round</button><button class="linkish" data-act="core-open">Show the list</button></div></div>`;
-  return `<div class="card k-core" id="coreCard"><div class="spread"><h2>✚ Physio core</h2><span class="small muted">${days} of 7 days this week</span></div>
-    ${list}
-    ${ph && ph.lines.length ? '<p class="small muted" style="margin:6px 0 0">Tick every box and the round is counted and the ticks are cleared.</p>' : ''}
-    <div class="row" style="margin-top:8px">
-      <button class="btn primary" data-act="core-round">+ Round done</button>
-      <span><b>${c.rounds}</b> ${c.rounds === 1 ? 'round' : 'rounds'} today</span>
-      ${c.rounds ? '<button class="btn" data-act="core-undo" aria-label="Remove one round">− Round</button>' : ''}${c.rounds ? '<button class="linkish" data-act="core-open">Fold</button>' : ''}
-    </div></div>`;
-}
 /* Where the yoga button goes: your own Down Dog share link if set (opens the app on iOS and Android);
    otherwise on Android an intent link that opens the installed app, and elsewhere the website. */
 function yogaHref() {
@@ -1651,47 +1650,29 @@ const GAME_STRETCH = [
 ];
 /* Game-day morning activation (FIBA Physical Training Manual: 3 min easy jog, 15 min run, 5 × 50 m with full recovery,
    5 min stretching), made easier on the Achilles: build-ups only from step 3, and short. */
-function gameMorningCard() {
+function renderGameMorning() {
   const step = achStep(), c = equip().cardio, easy = c === 'run' && step >= 3 ? 'easy jog' : c === 'tread' ? (step >= 3 ? 'easy treadmill jog' : 'brisk treadmill walk') : c === 'gym' ? 'easy bike or elliptical' : 'brisk walk or easy bike';
   const items = [
     ['3 min', `Get going: ${easy}`],
     ['10–15 min', `Easy and steady: ${easy}, at talking pace`],
     step >= 3 ? ['3–5 ×', '20 m relaxed build-ups, walk back fully (FIBA: 5 × 50 m)'] : ['2 × 30 s', 'Isometric calf hold, then 10 slow calf raises (build-ups from Achilles step 3)'],
     ['5 min', 'Mobility: ankle rocks, hips, calf wall stretch (gentle)'] ];
-  return `<div class="card k-game"><details><summary class="gsum"><b>☀️ Morning activation</b><span class="small muted">optional · 20 min · best 5+ hours before tip-off</span></summary>
-    <p class="small muted" style="margin:6px 0">FIBA: wake the body up in the morning so it is ready later. Easy, never tiring.</p>
+  return pagehead() + `<div class="card k-game"><h2>☀️ Morning activation</h2><p class="small muted" style="margin:2px 0 0">Optional · 20 min · best 5+ hours before tip-off</p>
+    <p class="small" style="margin:10px 0 6px">FIBA: wake the body up in the morning so it is ready later. Easy, never tiring.</p>
     <ul class="gstretch">${items.map(([r, t]) => `<li><b>${r}</b> ${esc(t)}</li>`).join('')}</ul>
-    <p class="small muted" style="margin:6px 0 0">Source: FIBA Manual for Basketball Referees' Physical Training, "Game Day Workout". Shorter build-ups are ours, for the Achilles.</p></details></div>`;
+    <p class="small muted" style="margin:6px 0 0">Source: FIBA Manual for Basketball Referees' Physical Training, "Game Day Workout". Shorter build-ups are ours, for the Achilles.</p></div>`;
 }
-function gameRoutineCard() {
+function renderGameWarm() {
   const warm = GAME_WARM.map(s => `<div class="gstep"><b>${s.t}</b><div><span>${esc(s.title)}</span>${s.items.length ? `<ul>${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}</div></div>`).join('');
-  return `<div class="card k-game"><h2>🏀 Game warm-up and stretch</h2>
-    <details><summary class="gsum"><b>Warm-up</b><span class="small muted">FIBA referee protocol, from 20 minutes before tip-off</span></summary>
+  return pagehead() + `<div class="card k-game"><h2>🏀 Game warm-up and stretch</h2>
+    <details open><summary class="gsum"><b>Warm-up</b><span class="small muted">FIBA referee protocol, from 20 minutes before tip-off</span></summary>
       <p class="small muted" style="margin:6px 0">Two of the crew warm up outside the sideline while one watches the teams; rotate. Build the speed up gradually: the Achilles needs the first lengths easy.</p>
       ${warm}
       <p class="small" style="margin:6px 0 0"><b>Half time</b> (added): keep walking, 10 slow calf raises and 2 build-up runs before the third quarter.</p></details>
-    <details><summary class="gsum"><b>After the game: stretch</b><span class="small muted">under 2 minutes</span></summary>
+    <details open><summary class="gsum"><b>After the game: stretch</b><span class="small muted">under 2 minutes</span></summary>
       <p class="small muted" style="margin:6px 0">FIBA: after every game, 10–12 seconds each. Then drink, and log the Achilles after the game.</p>
       <ul class="gstretch">${GAME_STRETCH.map(([n, h]) => `<li><b>${n}</b>: ${esc(h)}</li>`).join('')}</ul></details>
     <p class="small muted" style="margin:8px 0 0">Source: FIBA Referee Department, "Game Warm-up &amp; Stretching" (2016). The Achilles prep and half-time lines are added for your Achilles.</p></div>`;
-}
-function yogaCard(date, type) {
-  const y = data.yoga[date], done = !!(y && y.done);
-  return `<div class="card k-yoga"><div class="spread"><h2>🧘 ${type === 'recovery' ? 'Recovery: yoga / mobility' : 'Yoga / mobility'} <span class="small muted">(10–20 min)</span></h2><span class="tag">optional</span></div>
-    <p class="small muted" style="margin:4px 0">Hips, hamstrings, ankles/calves, back. A suggestion, never a requirement.</p>
-    <div class="row"><button class="btn${done ? ' on' : ''}" data-act="yoga">${done ? '✓ Done' : 'Done'}</button>
-      <button class="linkish" data-act="routine">Short routine</button>
-      <a href="${esc(yogaHref())}" target="_blank" rel="noopener">${esc(PLAN.yoga.label)}</a></div></div>`;
-}
-function timersCard() {
-  return `<div class="card"><h2>Timers</h2>
-    <div class="row"><span class="small muted">Rest</span>${[30, 45, 60, 90].map(n => `<button class="btn" data-act="rest" data-v="${n}">${n} s</button>`).join('')}</div>
-    <div class="row" style="margin-top:8px"><span class="small muted">Intervals</span>${[{ work: 30, rest: 60, rounds: 6 }, ...ivPresets()].map(p => `<button class="btn" data-act="interval" data-go="1" data-work="${p.work}" data-rest="${p.rest}" data-rounds="${p.rounds}" data-pid="${esc(p.id || '')}">${ivLabel(p)}</button>`).join('')}<button class="btn" data-act="interval" data-work="30" data-rest="60" data-rounds="6">+ Custom</button></div>
-    <p class="small muted" style="margin:6px 0 0">A button starts after a 5 s countdown. "+ Custom" lets you set your own and save it as a button.</p>
-    <details><summary>Timer settings</summary>
-    <label class="check"><input type="checkbox" data-act="set" data-k="autoRest" ${settings.autoRest ? 'checked' : ''}><span>Start the rest timer when I tick a set</span></label>
-    <label class="check"><input type="checkbox" data-act="set" data-k="keepAwake" ${settings.keepAwake ? 'checked' : ''}><span>Keep the screen awake${'wakeLock' in navigator ? '' : ' (not supported in this browser)'}</span></label>
-    <label class="check"><input type="checkbox" data-act="set" data-k="sound" ${settings.sound ? 'checked' : ''}><span>Sounds on</span></label></details></div>`;
 }
 /* A card folded to its title line until tapped (Welcome back, Plan next week). */
 const fold = html => !html ? '' : html.replace(/<h2>(.*?)<\/h2>/, '<details class="fold"><summary><h2>$1</h2><span class="small muted">open</span></summary>').replace(/<\/div>\s*$/, '</details></div>');
@@ -1717,7 +1698,7 @@ function extraWarnings(date) {
 function addWorkoutCard(date, di) {
   if (!di.wi.week || di.day.paused || date < todayIso()) return '';
   const opts = extraOptions(date);
-  if (!openExtra.has(date)) return `<div class="card k-work addwo"><button class="btn big" data-act="extra-open">＋ Add a workout</button></div>`;
+  if (!openExtra.has(date)) return `<div class="tiles"><button class="tile ghost" data-act="extra-open"><span class="t-ic" aria-hidden="true">＋</span><span class="t-tx"><b>Add a workout</b><small>An extra session on a free day</small></span><span class="t-go" aria-hidden="true">›</span></button></div>`;
   const warn = extraWarnings(date);
   return `<div class="card k-work addwo"><div class="spread"><h2>＋ Add a workout</h2><button class="linkish small" data-act="extra-open">close</button></div>
     <p class="small muted" style="margin:0 0 8px">An extra session today, on top of the plan, in the normal version.</p>
@@ -1727,6 +1708,24 @@ function addWorkoutCard(date, di) {
     <p class="small muted" style="margin:0 0 6px">With: <b>${esc(EQUIP.cardio[equip().cardio])}</b> · <button class="linkish" data-act="opt-open">change</button></p>
     ${Object.entries(PLAN.extraSessions).map(([k, x]) => `<button class="btn exopt" data-act="extra-add" data-wk="" data-v="x:${k}"><b>🫀 ${esc(x.title)}</b><span class="small muted">about ${x.minutes} min · ${esc(x.blurb)}${k === 'rsa' && equip().cardio === 'mace' ? ' Uses the kettlebell version.' : ''}</span></button>`).join('')}</div>`;
 }
+/* A big tile on the Today page: one tap opens the page of that activity. */
+const tile = (k, icon, title, sub, state, act, v) => `<button class="tile ${k}${state ? ' ' + state : ''}" data-act="${act}" data-v="${v}"><span class="t-ic" aria-hidden="true">${icon}</span><span class="t-tx"><b>${title}</b><small>${sub}</small></span><span class="t-go" aria-hidden="true">${state === 'done' ? '✓' : '›'}</span></button>`;
+/* Back button and date on top of a sub-page (the installed app has no browser back button). */
+const pagehead = (to = 'today', label = '‹ Today') => `<div class="pagehead"><button class="btn" data-act="go" data-v="${to}">${label}</button><span>${fmtDate(viewDate, true)}</span></div>`;
+function workoutTile(date, di) {
+  const { day, wi } = di, s = data.sessions[date], light = weekLight(wi, s);
+  let title = 'Workout', sub, state = '';
+  if (s && s.readiness === 'unwell') { sub = 'Rest day: you are unwell'; state = 'rest'; }
+  else if (day.optional && light) { sub = 'Dropped this week (game week)'; state = 'rest'; }
+  else if (s && s.status === 'done') { title = 'Workout done'; sub = esc(day.title); state = 'done'; }
+  else if (s && s.status === 'skipped') { sub = 'Skipped · tap to open'; state = 'rest'; }
+  else {
+    const bl = blocksOn(date), total = bl.reduce((n, b) => n + b.sets, 0), dn = bl.reduce((n, b) => n + Math.min(b.sets, (s && s.ticks && s.ticks[b.i]) || 0), 0);
+    if (dn) title = 'Continue workout';
+    sub = `${esc(day.title)} · ${s && s.short ? Math.round(day.minutes / 2) : day.minutes} min${dn ? ` · ${dn} of ${total} sets` : ''}`;
+  }
+  return tile('work', '🏋️', title, sub, state, 'go', 'workout');
+}
 function renderToday() {
   const date = viewDate, di = dayInfo(date), { wi, type } = di, isToday = date === todayIso();
   const wk = pausedOn(date) ? `<p class="muted" style="margin:2px 0 0">Plan paused since ${fmtDate(data.pause.since)}. Physio core and yoga keep going.</p>`
@@ -1734,23 +1733,17 @@ function renderToday() {
     ? `<p class="muted" style="margin:2px 0 0">${startText(wi)} Until then: rest up, physio core, optional yoga.</p>`
     : `<p style="margin:2px 0 0"><b>Week ${wi.n}${wi.repeatOf ? ` (repeats week ${wi.repeatOf})` : ''} · ${esc(wi.week.title)}</b>${wi.light ? ' <span class="tag w">light: game week</span>' : ''}</p>
        <p class="small muted" style="margin:2px 0 0">${esc(wi.week.purpose)}</p>${weekProgress(mondayOf(date))}`;
-  let main = '';
-  if (type === 'session') main = sessionCard(date, di);
-  else if (type === 'game') main = `<div class="card k-game"><h2>🏀 Game day</h2>
-      ${(di.day.games || []).map(g => `<div class="game"><b>${esc(g.time || '–')}</b><span>${esc(g.title)}<span class="small muted" style="display:block">${esc([g.league, g.location].filter(Boolean).join(' · '))}</span></span></div>`).join('')}
-      ${di.day.replaced ? `<p class="note">The planned session (${esc(di.day.replaced)}) is dropped: you have a game today.</p>` : ''}
-      <p class="muted" style="margin:8px 0 0">No training. Warm up well before tip-off; log the Achilles before and after.</p></div>${gameMorningCard()}${gameRoutineCard()}`;
-  const showYoga = type === 'off' || type === 'recovery';
-  const mon = mondayOf(date), today = todayIso();
+  const mon = mondayOf(date), today = todayIso(), c = coreOf(date), y = data.yoga[date];
+  const coreDays = DAYKEYS.filter((_, i) => coreOf(addDays(mon, i)).rounds > 0).length;
   const strip = DAYKEYS.map((k, i) => {
     const d = addDays(mon, i), t = dayInfo(d), s = data.sessions[d];
     const dot = s && s.status === 'done' ? 'dn' : s && (s.status === 'skipped' || s.readiness === 'unwell') ? 'skip' : t.type === 'session' && !(t.day.optional && weekLight(t.wi, s)) ? 'session' : t.type === 'game' ? 'game' : '';
     const gd = t.type === 'game', gt = gd && t.day.games && t.day.games[0] ? t.day.games[0].time : '';
     // Done marks: workout, yoga, physio core. An evaluation (you supervise) shows as an eye.
-    const y = data.yoga[d], marks = [], said = [];
+    const yy = data.yoga[d], marks = [], said = [];
     if (t.evals.length) { marks.push('👁'); said.push('referee evaluation'); }
     if (s && s.status === 'done') { marks.push('🏋️'); said.push('workout done'); }
-    if (y && y.done) { marks.push('🧘'); said.push('yoga done'); }
+    if (yy && yy.done) { marks.push('🧘'); said.push('yoga done'); }
     if (coreOf(d).rounds > 0) { marks.push('<span class="c">✚</span>'); said.push('physio core done'); }
     const mk = marks.length ? `<u>${marks.join('')}</u>` : '';
     return `<button class="sd${gd ? ' gd' : ''}${d === date ? ' sel' : ''}${d === today ? ' now' : ''}" data-act="open-day" data-v="${d}" aria-label="${fmtDate(d, true)}${gd ? ', game' + (gt ? ' at ' + esc(gt) : '') : ''}${said.length ? ', ' + said.join(', ') : ''}"><span>${k[0].toUpperCase() + k[1]}</span><b>${parseDate(d).getDate()}</b>${gd ? `<em>🏀${gt ? `<small>${esc(gt)}</small>` : ''}</em>${mk}` : mk || `<i class="${dot}"></i>`}</button>`;
@@ -1758,32 +1751,57 @@ function renderToday() {
   const evalNote = di.evals.length ? `<div class="card k-game"><h2>👁 Referee evaluation</h2>
       ${di.evals.map(g => `<div class="game"><b>${esc(g.time || '–')}</b><span>${esc(g.title)}<span class="small muted" style="display:block">${esc([g.league, g.location].filter(Boolean).join(' · '))}</span></span></div>`).join('')}
       <p class="muted small" style="margin:8px 0 0">You supervise and are not on court, so this does not count as a game: training stays as planned.</p></div>` : '';
+  const gameCards = type === 'game' ? `<div class="card k-game"><h2>🏀 Game day</h2>
+      ${(di.day.games || []).map(g => `<div class="game"><b>${esc(g.time || '–')}</b><span>${esc(g.title)}<span class="small muted" style="display:block">${esc([g.league, g.location].filter(Boolean).join(' · '))}</span></span></div>`).join('')}
+      ${di.day.replaced ? `<p class="note">The planned session (${esc(di.day.replaced)}) is dropped: you have a game today.</p>` : ''}
+      <p class="muted" style="margin:8px 0 0">No training. Warm up well before tip-off; log the Achilles before and after.</p></div>` : '';
+  const off = type === 'off' || type === 'recovery';
+  const tiles = (type === 'session' ? workoutTile(date, di) : '')
+    + (type === 'game' ? tile('gday', '☀️', 'Morning activation', 'Optional · 20 min', '', 'go', 'gameMorning') + tile('gday', '🏀', 'Game warm-up', 'Warm-up and stretch', '', 'go', 'gameWarm') : '')
+    + tile('core', '✚', 'Physio core', `${c.rounds ? `${c.rounds} ${c.rounds === 1 ? 'round' : 'rounds'} today · ` : ''}${coreDays} of 7 days this week`, c.rounds ? 'done' : '', 'go', 'physio')
+    + (off || type === 'game' ? tile('yoga', '🧘', type === 'recovery' ? 'Yoga / mobility' : 'Yoga', y && y.done ? 'Done today' : '10–20 min · optional', y && y.done ? 'done' : '', 'go', 'yoga') : '');
   return `<div class="card top"><div class="spread"><div><div class="eyebrow">${isToday ? 'Today' : '<button class="linkish" data-act="day" data-v="0">← Back to today</button>'}</div><h2>${fmtDate(date, true)}</h2></div>
       <span class="row"><button class="btn navbtn" data-act="day" data-v="-7" aria-label="Previous week">‹</button><button class="btn navbtn" data-act="day" data-v="7" aria-label="Next week">›</button></span></div>
-      <div class="strip">${strip}</div><p class="legend">Done: 🏋️ workout · 🧘 yoga · <span class="c">✚</span> physio core</p>${wk}</div>
-    ${isToday ? pauseCard() + fold(restartCard()) + fold(planCard()) + reportCard() : ''}
-    <div class="cols"><div>${main}${evalNote}${showYoga ? addWorkoutCard(date, di) : ''}${showYoga ? yogaCard(date, type) : ''}${type === 'session' ? timersCard() : ''}</div>
-    <div>${coreCard(date)}${achillesCard(date, type)}${type === 'session' ? '' : timersCard()}</div></div>`;
+      <div class="strip">${strip}</div><p class="legend">Done: 🏋️ workout · 🧘 yoga · <span class="c">✚</span> physio core</p></div>
+    <div class="tiles${type === 'game' ? ' two' : ''}">${tiles}</div>
+    ${off ? addWorkoutCard(date, di) : ''}
+    ${isToday ? pauseCard() + fold(restartCard()) + planCard() + reportCard() : ''}
+    ${gameCards}${evalNote}
+    ${achillesCard(date, type)}
+    <div class="card"><div class="spread"><h2>This week</h2><button class="linkish" data-act="go" data-v="week">Plan the week ›</button></div>${wk}</div>
+    <div class="card"><h2>More</h2><div class="more"><button class="btn" data-act="go" data-v="week">🗓 Week &amp; planning</button><button class="btn" data-act="go" data-v="log">↗ Progress</button><button class="btn" data-act="go" data-v="physioList">✚ Physio list</button><button class="btn" data-act="opt-open">⚙ Options</button></div></div>`;
+}
+/* The workout page: today's overview (version, equipment, blocks), then "Start workout" opens the step-by-step screen. */
+function renderWorkoutPage() {
+  const date = viewDate, di = dayInfo(date);
+  if (di.type !== 'session') return pagehead() + `<div class="card"><h2>No workout on this day</h2><p class="muted">Go back to Today to add one.</p></div>`;
+  return pagehead() + sessionCard(date, di) + achillesCard(date, 'session');
+}
+/* Yoga: two ways in. The short routine (mobility and off-day exercises) has its own page; Down Dog opens your link. "Done" is marked here. */
+function renderYogaPage() {
+  const date = viewDate, y = data.yoga[date], done = !!(y && y.done);
+  return pagehead() + `<div class="card k-yoga"><h2>🧘 Yoga / mobility</h2>
+      <p class="small muted" style="margin:2px 0 0">Hips, hamstrings, ankles and calves, back. A suggestion, never a requirement.</p></div>
+    <div class="tiles">
+      ${tile('yoga', '⏱', 'Short routine', 'Mobility and off-day exercises · 10–20 min', '', 'go', 'yogaRoutine')}
+      <a class="tile yoga" href="${esc(yogaHref())}" target="_blank" rel="noopener"><span class="t-ic" aria-hidden="true">🐕</span><span class="t-tx"><b>Down Dog</b><small>Opens the app. Come back here and mark it done.</small></span><span class="t-go" aria-hidden="true">↗</span></a></div>
+    <button class="btn big${done ? ' on' : ''}" data-act="yoga" aria-pressed="${done}">${done ? '✓ Done today (tap to undo)' : 'Mark yoga as done'}</button>
+    <p class="small muted" style="margin:10px 0 0">Your own Down Dog practice link can be set in Options.</p>`;
+}
+function renderYogaRoutine() {
+  const date = viewDate, y = data.yoga[date], done = !!(y && y.done);
+  return pagehead('yoga', '‹ Yoga') + `<div class="card k-yoga"><h2>Short routine</h2><p class="small muted" style="margin:2px 0 6px">10–20 min. Tap an exercise for a short explanation.</p>${PLAN.yoga.routine.map(id => { const bl = PLAN.blocks[id]; return bl ? `<h3 style="margin:12px 0 4px">${esc(bl.name)}</h3>` + bl.items.map(exRow).join('') : ''; }).join('')}</div>
+    <button class="btn big${done ? ' on' : ''}" data-act="yoga" aria-pressed="${done}">${done ? '✓ Done today (tap to undo)' : 'Mark as done'}</button>`;
 }
 
-/* Sunday from noon: ask to plan the coming week, once per week, until you confirm it. (?plan=1 shows it any time.) */
+/* Sunday from noon: a one-line reminder to plan the coming week (planning itself is on the Week page, any time). ?plan=1 shows it any time. */
 function planCard() {
   const t = todayIso(), q = new URLSearchParams(location.search);
   if (pauseOn()) return '';
   if (!q.has('plan') && (dayKey(t) !== 'sun' || new Date().getHours() < 12)) return '';
   const mon = addDays(mondayOf(t), 7), wi = weekInfo(mon);
   if (!wi.week || data.planned[mon]) return '';
-  const rows = DAYKEYS.map((k, i) => {
-    const d = addDays(mon, i), st = dayStatus(d), di = dayInfo(d);
-    return `<div class="planrow"><span class="d">${fmtDate(d).replace(',', '').replace(/ S+$/, '')}</span><span>${di.type === 'game' ? '🏀 ' : di.evals.length ? '👁 ' : ''}${esc(st.label)}</span>
-      ${di.type === 'session' && !di.day.extra ? `<button class="btn mvbtn" data-act="move" data-v="${d}">Move</button>` : '<span></span>'}</div>`;
-  }).join('');
-  return `<div class="card k-work"><h2>🗓 Plan next week</h2>
-    <p class="small muted" style="margin:0 0 6px">Week ${wi.n} · ${fmtDate(mon)} – ${fmtDate(addDays(mon, 6))}. You know your week now: move workouts away from busy evenings and game days.${calActive() ? ' Games from your calendar are already in.' : ''}</p>
-    ${rows}
-    <label class="check"><input type="checkbox" data-act="week-light" data-v="${mon}" ${wi.light ? 'checked' : ''}><span>Midweek game / double-header: use the lighter week${wi.lightAuto ? ' <span class="tag w">set from your calendar</span>' : ''}</span></label>
-    ${isMoved(mon) ? `<p class="small" style="margin:4px 0 0"><button class="linkish" data-act="move-reset" data-v="${mon}">Undo all moves</button></p>` : ''}
-    <div class="row" style="margin-top:8px"><button class="btn primary" data-act="plan-ok" data-v="${mon}">Week looks good</button></div></div>`;
+  return `<div class="card k-work"><div class="spread"><div><h2>🗓 Plan next week</h2><p class="small muted" style="margin:2px 0 0">Week ${wi.n} · move workouts away from busy evenings and game days.</p></div><button class="btn primary" data-act="plan-open">Plan ›</button></div></div>`;
 }
 function dayStatus(date) {
   const { type, day, wi } = dayInfo(date), s = data.sessions[date];
@@ -1812,36 +1830,85 @@ function weekProgress(mon) {
   return `<div class="wprog">${planned ? ring(done, planned, 'w', 'Workouts') : ''}${ring(core, 7, 'c', 'Physio core')}${yoga ? `<div class="ring y"><b class="yn">${yoga}</b><span>Yoga ${yoga === 1 ? 'day' : 'days'}</span></div>` : ''}</div>`;
 }
 function renderWeek() {
-  const mon = weekView || mondayOf(viewDate), wi = weekInfo(mon), today = todayIso();
+  const today = todayIso(), thisMon = mondayOf(today), nextMon = addDays(thisMon, 7), mon = weekView || mondayOf(viewDate), wi = weekInfo(mon);
+  const future = mon > thisMon;
+  const names = d => { const ids = (d.blocks || []).map(e => e.block).filter(id => !/^(warmup|warmupKb|mobility)$/.test(id)); return [...new Set(ids.map(id => (PLAN.blocks[id] || {}).name).filter(Boolean))].join(' · '); };
   const rows = DAYKEYS.map((k, i) => {
-    const d = addDays(mon, i), st = dayStatus(d), c = coreOf(d), y = data.yoga[d];
-    const canMove = dayInfo(d).type === 'session' && !dayInfo(d).day.extra && !(data.sessions[d] && data.sessions[d].status === 'done');
+    const d = addDays(mon, i), st = dayStatus(d), di = dayInfo(d), c = coreOf(d), y = data.yoga[d];
+    const canMove = di.type === 'session' && !di.day.extra && !(data.sessions[d] && data.sessions[d].status === 'done');
+    const canAdd = (di.type === 'off' || di.type === 'recovery') && d >= today && wi.week && !di.day.paused;
+    const what = di.type === 'session' ? names(di.day) : '';
     return `<div class="wkline"><button class="wkrow${d === today ? ' today' : ''}" data-act="open-day" data-v="${d}">
       <span class="d">${fmtDate(d).replace(',', '')}</span>
-      <span>${esc(st.label)}${st.minutes ? ` <span class="small muted">· ${st.minutes} min</span>` : ''} ${st.pill}</span>
-      <span class="marks">${c.rounds ? `<span class="pill done" title="Physio core rounds">core ${c.rounds}</span>` : '<span class="pill" title="Physio core">core –</span>'}${y && y.done ? '<span class="pill done">yoga ✓</span>' : ''}</span></button>${canMove ? `<button class="btn mvbtn" data-act="move" data-v="${d}" aria-label="Move this workout">Move</button>` : ''}</div>`;
+      <span>${di.type === 'game' ? '🏀 ' : di.evals.length ? '👁 ' : ''}${esc(st.label)}${st.minutes ? ` <span class="small muted">· ${st.minutes} min</span>` : ''} ${st.pill}${what ? `<span class="small muted wkwhat">${esc(what)}</span>` : ''}</span>
+      <span class="marks">${c.rounds ? `<span class="pill done" title="Physio core rounds">core ${c.rounds}</span>` : ''}${y && y.done ? '<span class="pill done">yoga ✓</span>' : ''}</span></button>${canMove ? `<button class="btn mvbtn" data-act="move" data-v="${d}" aria-label="Move this workout">Move</button>` : ''}${canAdd ? `<button class="btn mvbtn" data-act="week-add" data-v="${d}" aria-label="Add a workout on this day">＋ Workout</button>` : ''}</div>`;
   }).join('');
-  const coreDays = DAYKEYS.filter((_, i) => coreOf(addDays(mon, i)).rounds > 0).length;
+  const ahead = [1, 2, 3].map(k => addDays(thisMon, 7 * k)).map(m => { const w = weekInfo(m); if (!w.week) return '';
+    return `<button class="aheadrow" data-act="week-to" data-v="${m}"><b>${fmtDate(m)} · week ${w.n}${w.repeatOf ? ` (repeats ${w.repeatOf})` : ''}: ${esc(w.week.title)}</b><span class="small muted">${esc(w.week.purpose)}</span>
+      <span class="small">${DAYKEYS.filter(k2 => w.week.days[k2] && w.week.days[k2].blocks).map(k2 => `${k2[0].toUpperCase() + k2.slice(1)} ${w.week.days[k2].minutes} min${w.week.days[k2].optional ? ' (opt.)' : ''}`).join(' · ')}</span></button>`; }).join('');
   const overview = PLAN.weeks.map(w => `<tr><td><b>${w.n}</b></td><td><b>${esc(w.title)}</b>${w.outline ? ' <span class="tag">outline</span>' : ''}<br><span class="small muted">${esc(w.purpose)}</span><br>
       <span class="small">${DAYKEYS.filter(k => w.days[k] && w.days[k].blocks).map(k => `${k[0].toUpperCase() + k.slice(1)} ${w.days[k].minutes} min${w.days[k].optional ? ' (opt.)' : ''}`).join(' · ')}</span></td></tr>`).join('');
   const lib = Object.entries(PLAN.blocks).map(([id, b]) => `<details><summary>${esc(b.name)}${b.extra ? ' <span class="tag">extra</span>' : ''}</summary>${b.items.map(exRow).join('')}</details>`).join('');
-  return `<div class="card top"><div class="spread"><h2>${wi.pre ? (wi.restart ? 'Break' : 'Before the plan') : `Week ${wi.n}${wi.repeatOf ? ` (repeats week ${wi.repeatOf})` : ''}`}</h2>
+  return `<div class="card top"><div class="seg ver" role="group" aria-label="Week"><button class="btn${mon === thisMon ? ' on' : ''}" data-act="week-to" data-v="${thisMon}" aria-pressed="${mon === thisMon}">This week</button><button class="btn${mon === nextMon ? ' on' : ''}" data-act="week-to" data-v="${nextMon}" aria-pressed="${mon === nextMon}">Next week</button></div>
+    <div class="spread" style="margin-top:12px"><h2>${wi.pre ? (wi.restart ? 'Break' : 'Before the plan') : `Week ${wi.n}${wi.repeatOf ? ` (repeats week ${wi.repeatOf})` : ''}`}</h2>
       <span class="row"><button class="btn" data-act="week" data-v="-7" aria-label="Previous week">‹</button><button class="btn" data-act="week" data-v="7" aria-label="Next week">›</button></span></div>
     <p class="small muted" style="margin:0">${fmtDate(mon)} – ${fmtDate(addDays(mon, 6))}${wi.week ? ' · ' + esc(wi.week.title) : ''}</p>
-    ${wi.week ? `<p class="small" style="margin:6px 0">${esc(wi.week.purpose)}</p>${weekProgress(mon)}
+    ${wi.week ? `<p class="small" style="margin:6px 0">${esc(wi.week.purpose)}</p>${future ? '' : weekProgress(mon)}
     <label class="check"><input type="checkbox" data-act="week-light" data-v="${mon}" ${wi.light ? 'checked' : ''}><span>Midweek game / double-header: use the lighter week${wi.lightAuto ? ' <span class="tag w">set from your calendar</span>' : ''}</span></label>` : `<p class="small">${startText(wi)}</p>`}
     ${rows}
-    ${isMoved(mon) ? `<p class="small" style="margin:8px 0 0">Workouts moved this week. <button class="linkish" data-act="move-reset" data-v="${mon}">Undo all moves</button></p>` : ''}</div>
-    <div class="card"><h2>Plan overview</h2><table>${overview}</table>
-      <p class="small muted">Weeks 5–8 are an outline and will be adjusted after the week-4 test. After week ${PLAN.weeks.length} the app repeats weeks ${PLAN.repeatFrom}–${PLAN.weeks.length}.</p></div>
-    <div class="card"><h2>Block library</h2><p class="small muted" style="margin:4px 0 8px">Tap an exercise for a short explanation. Blocks marked "extra" are not used in the weeks yet.</p>${lib}</div>`;
+    ${isMoved(mon) ? `<p class="small" style="margin:8px 0 0">Workouts moved this week. <button class="linkish" data-act="move-reset" data-v="${mon}">Undo all moves</button></p>` : ''}
+    ${future && wi.week ? (data.planned[mon] ? '<p class="small" style="margin:10px 0 0"><b>✓ Planned.</b> You can still move things.</p>' : `<p class="small muted" style="margin:10px 0 6px">Planning ahead: move workouts away from busy evenings and game days, then confirm.</p><button class="btn primary big" data-act="plan-ok" data-v="${mon}">Week looks good</button>`) : ''}</div>
+    <div class="card"><h2>The next weeks</h2><p class="small muted" style="margin:2px 0 6px">Tap a week to see and plan it.</p>${ahead}</div>
+    <details class="card fold"><summary><h2>Whole plan</h2><span class="small muted">open</span></summary><table>${overview}</table>
+      <p class="small muted">Weeks 5–8 are an outline and will be adjusted after the week-4 test. After week ${PLAN.weeks.length} the app repeats weeks ${PLAN.repeatFrom}–${PLAN.weeks.length}.</p></details>
+    <details class="card fold"><summary><h2>Block library</h2><span class="small muted">open</span></summary><p class="small muted" style="margin:4px 0 8px">Tap an exercise for a short explanation. Blocks marked "extra" are not used in the weeks yet.</p>${lib}</details>`;
 }
 
+/* ---------- Physio core: overview page, then one exercise at a time ---------- */
+const cr = Object.assign({ date: null, fin: false }, (() => { try { return JSON.parse(sessionStorage.getItem('cr') || '{}'); } catch (e) { return {}; } })());
+const crSave = () => { try { sessionStorage.setItem('cr', JSON.stringify(cr)); } catch (e) {} };
+const coreN = () => data.physio.current ? data.physio.current.lines.length : 0;
+/* Tick or untick one exercise of the list; returns true when every exercise is ticked. */
+function coreTick(date, i, on) {
+  const n = coreN();
+  setCore(date, c => { c.checked = (on ? [...new Set([...c.checked, i])] : c.checked.filter(x => x !== i)).filter(x => x < n); });
+  return n > 0 && coreOf(date).checked.length >= n;
+}
+function coreRoundDone(date) { setCore(date, c => { c.rounds = (c.rounds || 0) + 1; c.checked = []; }); sound('round'); }
+function coreRunScreen(date, ph, c) {
+  const n = ph.lines.length, ticked = new Set(c.checked || []);
+  const top = lab => `<div class="wo-top"><button class="btn" data-act="cr-close">✕ Overview</button><span class="small muted">${lab}</span></div>`;
+  if (cr.fin) return `<div id="woScreen" class="core-run" role="dialog" aria-modal="true" aria-label="Physio core">${top(`Round ${c.rounds} done`)}
+    <div class="prog"><i style="width:100%"></i></div>
+    <div class="wo-body"><div class="cr-big"><p class="wo-msg" style="font-size:28px">✓ Round ${c.rounds} done</p><p class="muted cr-next">${c.rounds} ${c.rounds === 1 ? 'round' : 'rounds'} today. Another round is up to you.</p></div></div>
+    <div class="wo-nav"><button class="btn" data-act="cr-again">Another round</button><button class="btn primary" data-act="cr-close">Finish</button></div></div>`;
+  let i = 0; while (i < n - 1 && ticked.has(i)) i++;
+  return `<div id="woScreen" class="core-run" role="dialog" aria-modal="true" aria-label="Physio core">${top(`Exercise ${i + 1} of ${n} · round ${c.rounds + 1}`)}
+    <div class="prog"><i style="width:${Math.round(ticked.size / n * 100)}%"></i></div>
+    <div class="wo-body"><div class="cr-big">${repTag(ph, i) ? `<div class="cr-reps">${repTag(ph, i)}</div>` : ''}<h2 class="cr-name">${esc(ph.lines[i])}</h2>
+      <p class="muted cr-next">${i < n - 1 ? 'Next: ' + esc(ph.lines[i + 1]) : 'Last exercise of the round'}</p></div></div>
+    <div class="wo-nav"><button class="btn" data-act="cr-prev" ${ticked.size ? '' : 'disabled'}>‹ Back</button><button class="btn primary" data-act="cr-done">${i < n - 1 ? '✓ Done · next' : '✓ Done · finish round'}</button></div></div>`;
+}
 function renderPhysio() {
+  const date = viewDate, ph = data.physio.current, c = coreOf(date), mon = mondayOf(date), n = ph ? ph.lines.length : 0;
+  const days = DAYKEYS.filter((_, i) => coreOf(addDays(mon, i)).rounds > 0).length;
+  if (!n) return pagehead() + `<div class="card k-core"><h2>✚ Physio core</h2><p class="muted">No list yet. Paste your physio list from Google Keep, or type it in.</p><button class="btn primary big core" data-act="go" data-v="physioList">Add the list</button></div>`;
+  const ticked = new Set(c.checked || []);
+  return pagehead() + `<div class="card k-core"><div class="spread"><h2>✚ Physio core</h2><span class="small muted">${days} of 7 days this week</span></div>
+      <div class="bigstat"><b>${c.rounds}</b><span>${c.rounds === 1 ? 'round' : 'rounds'} today</span></div>
+      <ol class="ovlist">${ph.lines.map((l, i) => `<li class="${ticked.has(i) ? 'ok' : ''}"><span>${ticked.has(i) ? '✓ ' : ''}${repTag(ph, i)}${esc(l)}</span></li>`).join('')}</ol>
+      <button class="btn big core" data-act="cr-start">${ticked.size ? `▶ Continue the round (${ticked.size} of ${n})` : c.rounds ? '▶ Another round' : '▶ Start'}</button>
+      <div class="row" style="margin-top:10px"><button class="btn" data-act="core-round">+ Round done</button>${c.rounds ? '<button class="btn" data-act="core-undo" aria-label="Remove one round">− Round</button>' : ''}</div>
+      <p class="small muted" style="margin:8px 0 0">Start walks you through the list one exercise at a time. Did it without the app? "+ Round done" counts it. Do it as often as you can, ideally daily.</p>
+      <p class="small" style="margin:6px 0 0"><button class="linkish" data-act="go" data-v="physioList">Change the list</button></p></div>`
+    + (cr.date === date ? coreRunScreen(date, ph, c) : '');
+}
+
+function renderPhysioList() {
   const ph = data.physio, cur = ph.current;
   const flagged = [];
   Object.values(PLAN.blocks).forEach(b => b.items.forEach(it => { if (it.physioCheck) flagged.push(`<li><b>${esc(it.name)}</b> (${esc(b.name)}): ${esc(it.physioCheck)}</li>`); }));
-  return `<div class="card"><div class="spread"><h2>Current list</h2><span class="small muted">${cur ? 'last updated ' + fmtStamp(cur.t) : ''}</span></div>
+  return pagehead('physio', '‹ Physio core') + `<div class="card"><div class="spread"><h2>Current list</h2><span class="small muted">${cur ? 'last updated ' + fmtStamp(cur.t) : ''}</span></div>
       ${physioEdit ? physioEdit.map((l, i) => `<div class="editrow"><input class="pename" data-field="pe" data-i="${i}" value="${esc(l.name)}" aria-label="Exercise ${i + 1}" placeholder="Exercise">
           <input class="pereps" data-field="per" data-i="${i}" value="${esc(l.reps)}" aria-label="Repeats for exercise ${i + 1}" placeholder="Repeats">
           <button class="btn" data-act="pe-up" data-i="${i}" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button><button class="btn" data-act="pe-down" data-i="${i}" aria-label="Move down" ${i < physioEdit.length - 1 ? '' : 'disabled'}>↓</button><button class="btn" data-act="pe-del" data-i="${i}" aria-label="Remove">✕</button></div>`).join('') +
@@ -2169,7 +2236,7 @@ $('#bigDlg').addEventListener('click', e => {
 /* Timer bar pinned above the menu while a workout is under way: rest buttons and interval presets one tap away. */
 function dockSync() {
   const dk = $('#dock'); if (!dk) return;
-  const d = viewDate, di = settings.tab === 'today' ? dayInfo(d) : null, s = data.sessions[d];
+  const d = viewDate, di = settings.tab === 'workout' ? dayInfo(d) : null, s = data.sessions[d];
   const on = di && di.type === 'session' && !(s && (s.readiness === 'unwell' || s.status === 'done')) && !(di.day.optional && weekLight(di.wi, s)) && showAll.has(d);
   if (!on) { dk.hidden = true; return; }
   dk.innerHTML = timerButtons(d);
@@ -2310,20 +2377,29 @@ view.addEventListener('click', async e => {
       else if (added && bl && k + 1 >= bl.sets) setTimeout(() => { const c = document.querySelector('.block.cur'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - 80, behavior: REDUCED() ? 'auto' : 'smooth' }); }, 60);
       break; }
     case 'opt-open': $('#optDlg').showModal(); renderOptions(); return;
-    case 'core-go': { const c = $('#coreCard'); if (c) c.scrollIntoView({ behavior: REDUCED() ? 'auto' : 'smooth', block: 'start' }); return; }
+    case 'go': return showTab(v);
+    case 'week-to': weekView = v; break;
+    case 'week-add': viewDate = v; settings.tab = 'today'; saveSettings(); openExtra.add(v); window.scrollTo(0, 0); break;
+    case 'plan-open': weekView = addDays(mondayOf(todayIso()), 7); settings.tab = 'week'; saveSettings(); window.scrollTo(0, 0); break;
+    case 'cr-start': cr.date = date; cr.fin = false; crSave(); break;
+    case 'cr-close': cr.date = null; cr.fin = false; crSave(); break;
+    case 'cr-again': cr.fin = false; crSave(); break;
+    case 'cr-done': { const c = coreOf(date), n = coreN(), t = new Set(c.checked || []); let k = 0; while (k < n && t.has(k)) k++; if (k >= n) break; unlockAudio();
+      if (coreTick(date, k, true)) { coreRoundDone(date); cr.fin = true; crSave(); } break; }
+    case 'cr-prev': { const ck = coreOf(date).checked || []; if (ck.length) coreTick(date, Math.max(...ck), false); break; }
     case 'wo-start': touchSession(date, s => { if (!s.readiness) s.readiness = 'normal'; }); wo.date = date; wo.idx = null; woSave(); showAll.delete(date); break;
     case 'wo-close': wo.date = null; wo.idx = null; woSave(); break;
     case 'wo-prev': case 'wo-next': { const bl = blocksOn(date), s = sess(date) || {}, cur = woIndex(bl, s); wo.idx = Math.max(0, Math.min(bl.length - 1, cur + (act === 'wo-next' ? 1 : -1))); woSave(); break; }
     case 'show-all': showAll.has(date) ? showAll.delete(date) : showAll.add(date); wo.date = null; woSave(); break;
     case 'toggle-block': { const k = date + ':' + b.dataset.i; openBlocks.has(k) ? openBlocks.delete(k) : openBlocks.add(k); break; }
-    case 'finish': { let fin = false; touchSession(date, s => { s.status = s.status === 'done' ? null : 'done'; fin = !!s.status; if (fin) s.eq = equip(); else delete s.eq; if (fin) sound('session'); }); if (fin) { wo.date = null; wo.idx = null; woSave(); } render(); if (fin) info(finishSummary(date)); return; }
+    case 'finish': { let fin = false; touchSession(date, s => { s.status = s.status === 'done' ? null : 'done'; fin = !!s.status; if (fin) s.eq = equip(); else delete s.eq; if (fin) sound('session'); }); if (fin) { wo.date = null; wo.idx = null; woSave(); settings.tab = 'today'; saveSettings(); } render(); if (fin) info(finishSummary(date)); return; }
     case 'use-last': touchSession(date, s => { s.weights = s.weights || {}; s.weights[b.dataset.i] = v; }); break;
     case 'report': settings.reportSeen = settings.reportSeen && settings.reportSeen > v ? settings.reportSeen : v; saveSettings(); render(); return info(reportHtml(v));
     case 'move': return openMove(v);
     case 'extra-open': openExtra.has(date) ? openExtra.delete(date) : openExtra.add(date); break;
     case 'extra-add': data.extra[date] = { wk: b.dataset.wk, src: v, t: now() }; openExtra.delete(date); touchSession(date, s => { s.ver = 'normal'; delete s.full; }); break;
     case 'extra-remove': { const s = data.sessions[date]; if (s && ((s.ticks && Object.values(s.ticks).some(Boolean)) || s.status === 'done') && !confirm('Remove this extra workout and what you ticked in it?')) return;
-      data.extra[date] = { src: null, t: now() }; data.sessions[date] = { ticks: {}, weights: {}, notes: '', t: now() }; wo.date = null; woSave(); persist(); break; }
+      data.extra[date] = { src: null, t: now() }; data.sessions[date] = { ticks: {}, weights: {}, notes: '', t: now() }; wo.date = null; woSave(); settings.tab = 'today'; saveSettings(); persist(); break; }
     case 'short': touchSession(date, s => { s.short = !s.short; }); break;
     case 'ver': touchSession(date, s => { s.ver = v; delete s.full; }); break;
     case 'kb-warm': data.kbWarm = { on: !(data.kbWarm && data.kbWarm.on), t: now() }; persist(); break;
@@ -2337,12 +2413,10 @@ view.addEventListener('click', async e => {
     case 'skip': touchSession(date, s => { s.status = s.status === 'skipped' ? null : 'skipped'; }); break;
     case 'pain': openPain.delete(date + ':' + b.dataset.field); setPain(date, b.dataset.field, +v); break;
     case 'pain-edit': openPain.add(date + ':' + b.dataset.field); break;
-    case 'core-open': openCore.has(date) ? openCore.delete(date) : openCore.add(date); break;
     case 'step': data.achilles = { step: +v, t: now() }; persist(); break;
     case 'core-round': setCore(date, c => { c.rounds = (c.rounds || 0) + 1; c.checked = []; }); sound('round'); break;
     case 'core-undo': setCore(date, c => { c.rounds = Math.max(0, (c.rounds || 0) - 1); }); break;
     case 'yoga': data.yoga[date] = { done: !(data.yoga[date] && data.yoga[date].done), t: now() }; persist(); break;
-    case 'routine': return info(`<h2 style="margin-top:0">Short routine (10–20 min)</h2>` + PLAN.yoga.routine.map(id => { const bl = PLAN.blocks[id]; return bl ? `<h3 style="margin:10px 0 4px">${esc(bl.name)}</h3>` + bl.items.map(it => `<div class="ex"><span class="reps">${esc(it.reps)}</span><span>${esc(it.name)}</span>${it.how || explainOf(it.name) ? `<span class="how">${esc(it.how || explainOf(it.name))}</span>` : ''}</div>`).join('') : ''; }).join(''));
     case 'rest': return restStart(+v);
     case 'rest-sub': return restAdjust(-15);
     case 'rest-add': return restAdjust(15);
@@ -2389,16 +2463,6 @@ view.addEventListener('click', async e => {
 view.addEventListener('input', e => { const el = e.target; if ((el.dataset.field === 'pe' || el.dataset.field === 'per') && physioEdit) physioEdit[+el.dataset.i][el.dataset.field === 'pe' ? 'name' : 'reps'] = el.value; });
 view.addEventListener('change', e => {
   const el = e.target, act = el.dataset.act, f = el.dataset.field, date = viewDate;
-  if (act === 'core-check') {
-    const i = +el.dataset.i, n = data.physio.current ? data.physio.current.lines.length : 0; unlockAudio();
-    setCore(date, c => { c.checked = (el.checked ? [...new Set([...c.checked, i])] : c.checked.filter(x => x !== i)).filter(x => x < n); });
-    // Every box ticked: count the round and clear the ticks (after a moment, so the last tick is seen).
-    if (n && coreOf(date).checked.length >= n) setTimeout(() => {
-      if (coreOf(date).checked.length < n) return;
-      setCore(date, c => { c.rounds = (c.rounds || 0) + 1; c.checked = []; }); sound('round'); render();
-    }, 2000);
-    return;
-  }
   if (act === 'set') { settings[el.dataset.k] = el.checked; saveSettings(); if (el.dataset.k === 'keepAwake') wakeLockSync(); return; }
   if (act === 'week-light') { data.weekFlags[el.dataset.v] = { light: el.checked, t: now() }; persist(); return render(); }
   if (f === 'weight') return touchSession(date, s => { s.weights[el.dataset.i] = el.value.trim(); });
