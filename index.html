@@ -441,6 +441,10 @@ a.tile{text-decoration:none}
 /* two by two (game day): icon on top, no arrow */
 .tiles.two{grid-template-columns:1fr 1fr;gap:10px} .tiles.two .tile{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:6px;min-height:128px;padding:14px 12px;align-content:start}
 .tiles.two .tile .t-ic{text-align:left;font-size:30px} .tiles.two .tile .t-go{display:none} .tiles.two .tile .t-tx b{font-size:19px} .tiles.two .tile .t-tx small{font-size:14px}
+.tmrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0} .tmrow label{flex:1;min-width:0} .tmrow input[type=text]{width:130px} .tmrow input.short{width:64px;min-width:0;padding-left:8px;padding-right:8px;text-align:center} .tmrow>span{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px} .tmrow input[type=text]{min-width:0}
+.exw{display:flex;align-items:center;gap:8px} .exw .ex{flex:1;min-width:0} .exw .exT{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.block.wo .exw .exT{min-height:52px;padding:6px 12px}
+.exw .ex .exi{display:none} .block.wo .exw .ex{grid-template-columns:minmax(72px,auto) 1fr} .block.wo .exw .ex .reps{font-size:22px} .exw{max-width:100%} .exw .exT{margin-right:2px}
 </style>
 </head>
 <body>
@@ -509,7 +513,7 @@ a.tile{text-decoration:none}
             Days not listed are off days. type: 'game' | 'recovery'. optional: true = optional third session.
    After the last week the app repeats weeks from `repeatFrom` until you add more weeks.
    ===================================================================================== */
-const APP_VERSION = "v28";   // keep the same as VERSION in sw.js
+const APP_VERSION = "v29";   // keep the same as VERSION in sw.js
 const PLAN = {
   startDate: '2026-11-16',            // Monday of week 1
   repeatFrom: 5,                      // after the last week, cycle weeks 5…8
@@ -1050,7 +1054,10 @@ function explainOf(name) {
   for (const k in PLAN.explain) { const l = k.toLowerCase(); if (n === l) return PLAN.explain[k]; if (n.startsWith(l) && k.length > best.length) best = k; }
   return best ? PLAN.explain[best] : '';
 }
-const exRow = it => `<button class="ex" data-ex="${esc(it.name)}" data-reps="${esc(it.reps)}" data-how="${esc(it.how || '')}"${it.gated ? ' data-gated="1"' : ''}${it.physioCheck ? ` data-physio="${esc(it.physioCheck)}"` : ''}><span class="reps">${esc(it.reps)}</span><span>${esc(it.name)}${it.gated ? ' <span class="tag w">easier version</span>' : ''}${it.physioCheck ? ' <span class="tag w">ask physio</span>' : ''}</span><span class="exi" aria-hidden="true">i</span></button>`;
+const exBtn = it => `<button class="ex" data-ex="${esc(it.name)}" data-reps="${esc(it.reps)}" data-how="${esc(it.how || '')}"${it.gated ? ' data-gated="1"' : ''}${it.physioCheck ? ` data-physio="${esc(it.physioCheck)}"` : ''}><span class="reps">${esc(it.reps)}</span><span>${esc(it.name)}${it.gated ? ' <span class="tag w">easier version</span>' : ''}${it.physioCheck ? ' <span class="tag w">ask physio</span>' : ''}</span><span class="exi" aria-hidden="true">i</span></button>`;
+/* An exercise that asks for a time (45s, 20s/side, 20 min) gets a start button for that countdown. */
+const holdSecs = r => { const m = /(?:^|\s)(\d+)(?:\s*[–-]\s*(\d+))?\s*(s|min)\b/i.exec(r || ''); if (!m) return 0; const n = +(m[2] || m[1]) * (m[3].toLowerCase() === 'min' ? 60 : 1); return n >= 5 && n <= 1800 ? n : 0; };
+const exRow = it => { const h = holdSecs(it.reps); return h ? `<div class="exw">${exBtn(it)}<button class="btn chip exT" data-act="hold" data-v="${h}" aria-label="Start the ${restLabel(h)} timer for ${esc(it.name)}">▶ ${restLabel(h)}</button></div>` : exBtn(it); };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ex]'); if (!b) return;
   const d = b.dataset, base = explainOf(d.ex), text = d.gated ? base : (d.how || base);
@@ -1311,6 +1318,21 @@ function applyTheme() {
 }
 const equipPicker = () => { const e = equip();
   return Object.entries({ str: 'Strength', cardio: 'Conditioning' }).map(([k, label]) => `<div class="small muted" style="margin:6px 0 4px">${label}</div><div class="eqpick">${Object.entries(EQUIP[k]).map(([v, name]) => `<button class="btn${e[k] === v ? ' on' : ''}" data-act="equip" data-k="${k}" data-v="${v}" aria-pressed="${e[k] === v}">${esc(name)}</button>`).join('')}</div>`).join(''); };
+/* Options > Timers: rest after a set, per-block rest, the quick buttons and the saved interval timers. */
+function timersOpt() {
+  const blocks = Object.entries(PLAN.blocks).filter(([id, b]) => restFor({ id, lib: b }) > 0 || (settings.restBlock && settings.restBlock[id] != null)).sort((a, b) => a[1].name.localeCompare(b[1].name));
+  const ov = settings.restBlock || {}, pr = ivPresets();
+  return `<label class="check"><input type="checkbox" data-set="autoRest" ${settings.autoRest ? 'checked' : ''}><span>Start the rest timer when I tick a set</span></label>
+    <div class="tmrow"><label for="tmDef">Rest after a set</label><span><input id="tmDef" class="short" type="number" min="5" max="600" inputmode="numeric" data-tm="def" value="${restDefault()}" aria-label="Default rest in seconds"> s</span></div>
+    <p class="small muted" style="margin:0 0 8px">Used for blocks with no rest of their own (blocks with a single round, such as the warm-up, get none).</p>
+    <div class="tmrow"><label for="tmQuick">Quick rest buttons</label><span><input id="tmQuick" type="text" inputmode="numeric" data-tm="quick" value="${quickRests().join(', ')}" aria-label="Quick rest buttons in seconds, separated by commas"></span></div>
+    <details><summary>Rest per block</summary>
+      <p class="small muted" style="margin:0 0 6px">Seconds. Empty: the plan's value. 0: no rest timer for that block.</p>
+      ${blocks.map(([id, b]) => `<div class="tmrow"><label for="tm_${id}">${esc(b.name)}</label><span><input id="tm_${id}" class="short" type="number" min="0" max="600" inputmode="numeric" data-tm="blk" data-id="${id}" placeholder="${restFor({ id, lib: b })}" value="${ov[id] != null ? ov[id] : ''}"> s</span></div>`).join('')}</details>
+    <div class="small muted" style="margin:10px 0 4px">Interval timers you saved</div>
+    ${pr.length ? pr.map(p => `<div class="tmrow"><span>${ivLabel(p)}</span><span class="row"><button class="btn chip" data-act="tm-iv-edit" data-id="${esc(p.id)}">Edit</button><button class="btn chip" data-act="tm-iv-del" data-id="${esc(p.id)}">Remove</button></span></div>`).join('') : '<p class="small muted" style="margin:0 0 6px">None yet.</p>'}
+    <div class="row" style="margin-top:6px"><button class="btn" data-act="tm-iv-new">New interval timer</button>${settings.restDefault || settings.quick || (settings.restBlock && Object.keys(settings.restBlock).length) ? '<button class="btn" data-act="tm-reset">Reset rest times</button>' : ''}</div>`;
+}
 function renderOptions() {
   if (!$('#optDlg').open) return;
   const url = calUrl(), today = todayIso(), up = calActive() ? games.list.filter(g => g.date >= today) : [];
@@ -1322,6 +1344,8 @@ function renderOptions() {
     <h3>Equipment</h3>
     <p class="small muted" style="margin:4px 0 8px">What the workouts use. Strength in the gym swaps the kettlebell and macebell blocks for machines, cables and dumbbells. Conditioning sets how the added endurance, fartlek and sprint workouts are done.</p>
     ${equipPicker()}
+    <h3>Timers</h3>
+    ${timersOpt()}
     <h3>Physio core list</h3>
     <p class="small muted" style="margin:4px 0 8px">Paste your physio list from Google Keep, edit it, or bring back an older one.</p>
     <div class="row"><button class="btn" data-act="physio-list-open">Open the list ›</button></div>
@@ -1349,7 +1373,6 @@ function renderOptions() {
       <button class="btn" data-act="restart-set">Restart</button></div>
     <h3>On this device</h3>
     <label class="check"><input type="checkbox" data-set="keepAwake" ${settings.keepAwake ? 'checked' : ''}><span>Keep the screen awake${'wakeLock' in navigator ? '' : ' (not supported in this browser)'}</span></label>
-    <label class="check"><input type="checkbox" data-set="autoRest" ${settings.autoRest ? 'checked' : ''}><span>Start the rest timer when I tick a set</span></label>
     <label class="check"><input type="checkbox" data-set="sound" ${settings.sound ? 'checked' : ''}><span>Sounds on</span></label>
     <label class="check"><input type="checkbox" data-set="loud" ${settings.loud ? 'checked' : ''}><span>Loud: play timer sounds even when the phone is on silent (iPhone). This stops Spotify or other music when a timer starts. Off: sounds mix with your music, and the silent switch mutes them.</span></label>
     <div id="optSounds"></div>
@@ -1377,6 +1400,10 @@ $('#optBody').addEventListener('click', e => {
   }
   else if (act === 'equip') { data.equip = { ...equip(), [b.dataset.k]: b.dataset.v, t: now() }; persist(); render(); renderOptions(); }
   else if (act === 'physio-list-open') { $('#optDlg').close(); settings.tab = 'physioList'; saveSettings(); render(); window.scrollTo(0, 0); }
+  else if (act === 'tm-iv-new') ivOpen(30, 60, 6, '', false);
+  else if (act === 'tm-iv-edit') { const p = (data.ivPresets || {})[b.dataset.id]; if (p) ivOpen(p.work, p.rest, p.rounds, p.id, false); }
+  else if (act === 'tm-iv-del') { data.ivPresets[b.dataset.id] = { id: b.dataset.id, del: true, t: now() }; persist(); render(); renderOptions(); }
+  else if (act === 'tm-reset') { delete settings.restDefault; delete settings.quick; delete settings.restBlock; saveSettings(); render(); renderOptions(); }
   else if (act === 'app-update') appUpdate();
   else if (act === 'restart-set') { setRestart($('#rsDate').value, +$('#rsWeek').value); render(); renderOptions(); }
   else if (act === 'pause') { setPause(); render(); renderOptions(); }
@@ -1386,6 +1413,14 @@ $('#optBody').addEventListener('click', e => {
   else if (act === 'snd-reset') { delete sounds[b.dataset.v]; soundStore(b.dataset.v, null).catch(() => {}); soundMsg = 'Back to the default.'; renderSounds(); }
 });
 $('#optBody').addEventListener('change', e => {
+  const tm = e.target.dataset.tm;
+  if (tm) {
+    const v = e.target.value.trim();
+    if (tm === 'def') { const n = Math.round(+v); if (n >= 5 && n <= 600) settings.restDefault = n; else delete settings.restDefault; }
+    else if (tm === 'quick') { const l = v.split(/[^0-9]+/).map(Number).filter(n => n >= 5 && n <= 600).slice(0, 6); if (l.length) settings.quick = l; else delete settings.quick; }
+    else if (tm === 'blk') { settings.restBlock = settings.restBlock || {}; const n = Math.round(+v); if (v !== '' && n >= 0 && n <= 600) settings.restBlock[e.target.dataset.id] = n; else delete settings.restBlock[e.target.dataset.id]; }
+    saveSettings(); render(); return renderOptions();
+  }
   const k = e.target.dataset.set;
   if (k) { settings[k] = e.target.checked; saveSettings(); if (k === 'keepAwake') wakeLockSync(); if (k === 'loud') audioMode(timerActive()); return render(); }
   if (e.target.dataset.snd) { if (e.target.files[0]) soundChoose(e.target.dataset.snd, e.target.files[0]); return; }
@@ -1471,6 +1506,10 @@ const REST = { calf1: 45, calf2: 45, calf3: 45, calf4: 45, calfIso: 60, kbStr: 9
   pogo: 60, footAnkle: 30, kneeShin: 30, hipsGlutes: 60, trxUpper: 60, kbLunge: 90 };
 const REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const restFor = b => b.lib.rest ?? REST[b.id] ?? 0;
+/* After a set the rest timer starts: the block's own rest, else the default (not for single-round blocks such as the warm-up). */
+const restDefault = () => settings.restDefault > 0 ? settings.restDefault : (PLAN.restSeconds || 45);
+const restAfter = b => { const o = settings.restBlock && settings.restBlock[b.id]; if (o != null) return o; return restFor(b) || (b.sets > 1 ? restDefault() : 0); };
+const quickRests = () => Array.isArray(settings.quick) && settings.quick.length ? settings.quick : [45, 60, 90, 120];
 const restLabel = s => s >= 120 && s % 60 === 0 ? `${s / 60} min` : `${s} s`;
 function blockHtml(b, s, editable, cur, rows) {
   if (rows && editable) return setRowsHtml(b, s);
@@ -1484,7 +1523,7 @@ function blockHtml(b, s, editable, cur, rows) {
       <label class="small">Push-ups<input class="short" type="number" min="0" inputmode="numeric" data-field="test-pushups" value="${t.pushups ?? ''}"></label></div>`; })() : '';
   const complete = editable && done >= b.sets, folded = complete && !openBlocks.has(viewDate + ':' + b.i);
   const title = `<h3>${complete ? '✓ ' : ''}${esc(b.lib.name)}${b.note ? ` <span class="tag">${esc(b.note)}</span>` : ''}</h3>`;
-  const rs = editable && !complete ? restFor(b) : 0;
+  const rs = editable && !complete ? restAfter(b) : 0;
   return `<div class="block${complete ? ' done' : ''}${cur ? ' cur' : ''}" data-block="${b.i}">
     ${complete ? `<button class="blockhead" data-act="toggle-block" data-i="${b.i}" aria-expanded="${!folded}">${title}<span class="small muted">${folded ? 'show' : 'hide'}</span></button>`
       : `<div class="blockhead">${title}<span class="bh-r">${b.sets > 1 ? `<span class="small muted">${done} of ${b.sets} sets</span>` : ''}${rs ? `<button class="btn chip" data-act="rest" data-v="${rs}" aria-label="Rest ${restLabel(rs)}">⏱ ${restLabel(rs)}</button>` : ''}</span></div>`}
@@ -1501,7 +1540,7 @@ function blockHtml(b, s, editable, cur, rows) {
 function setRowsHtml(b, s) {
   const done = Math.min(b.sets, (s && s.ticks && s.ticks[b.i]) || 0), complete = done >= b.sets;
   const last = b.lib.load ? lastLoad(b.id, viewDate) : null, kg = (s && s.weights && s.weights[b.i]) || '';
-  const rs = !complete ? restFor(b) : 0, unit = kg || (last ? last.kg : '');
+  const rs = !complete ? restAfter(b) : 0, unit = kg || (last ? last.kg : '');
   const rows = Array.from({ length: b.sets }, (_, k) => {
     const st = k < done ? 'on' : k === done ? 'next' : '';
     return `<button class="setrow ${st}" data-act="tick" data-i="${b.i}" data-k="${k}" aria-pressed="${k < done}" aria-label="${esc(b.lib.name)} set ${k + 1}${k < done ? ', done' : ''}">
@@ -1586,7 +1625,7 @@ function woIndex(blocks, s) {
 }
 function timerButtons(d) {
   const ivs = blocksOn(d).filter(b => b.lib.interval).map(b => b.lib.interval), list = ivs.length ? ivs : [{ work: 30, rest: 60, rounds: 6 }, ...ivPresets().slice(0, 1)];
-  return `<span class="dk-l">⏱</span>${[45, 60, 90, 120].map(n => `<button class="btn" data-act="rest" data-v="${n}">${restLabel(n)}</button>`).join('')}
+  return `<span class="dk-l">⏱</span>${quickRests().map(n => `<button class="btn" data-act="rest" data-v="${n}">${restLabel(n)}</button>`).join('')}
     ${list.map(p => `<button class="btn" data-act="interval" data-go="1" data-work="${p.work}" data-rest="${p.rest}" data-rounds="${p.rounds}" data-pid="${esc(p.id || '')}" aria-label="Intervals ${ivLabel(p)}">${p.rounds}×${p.work}/${p.rest}</button>`).join('')}
     <button class="btn" data-act="interval" data-work="30" data-rest="60" data-rounds="6" aria-label="Custom interval timer">+</button>`;
 }
@@ -1599,10 +1638,10 @@ function workoutScreen(date, s, blocks, total, dn) {
     <div class="prog"><i style="width:${total ? Math.round(dn / total * 100) : 0}%"></i></div>
     <div class="wo-body">
       <div class="wo-status${blockDone ? ' ok' : ''}">${blockDone ? '✓ Block done' : b.sets > 1 ? `Set <b>${t + 1}</b> of ${b.sets}` : b.sets === 1 ? 'One round' : ''}</div>
-      <div id="woRest" class="${rest.over ? 'over' : ''}" ${rest.end ? '' : 'hidden'}><button class="wr-main" data-act="rest-big" aria-label="Show the timer big"><span id="woRestLab">${rest.over ? 'Rest over' : 'Rest'}</span><b id="woRestNum">${rest.end ? mmss(Math.max(0, Math.ceil((rest.end - Date.now()) / 1000))) : ''}</b></button>
+      <div id="woRest" class="${rest.over ? 'over' : ''}" ${rest.end ? '' : 'hidden'}><button class="wr-main" data-act="rest-big" aria-label="Show the timer big"><span id="woRestLab">${restLab(rest.over)}</span><b id="woRestNum">${rest.end ? mmss(Math.max(0, Math.ceil((rest.end - Date.now()) / 1000))) : ''}</b></button>
         <span class="wr-btns"><button class="btn" data-act="rest-sub" aria-label="15 seconds less">−15</button><button class="btn" data-act="rest-add" aria-label="15 seconds more">+15</button><button class="btn" data-act="rest-stop">${rest.over ? 'Done' : 'Stop'}</button></span></div>
       ${blockHtml(b, s, true, !blockDone, true)}
-      ${blockDone && !allDone ? `<p class="wo-msg">✓ Block done${t && restFor(b) ? '. Rest, then go on.' : '.'}</p>` : ''}
+      ${blockDone && !allDone ? `<p class="wo-msg">✓ Block done${t && restAfter(b) ? '. Rest, then go on.' : '.'}</p>` : ''}
       ${allDone ? `<div class="wo-fin"><p class="wo-msg">✓ All sets done. Well played.</p>
         <label class="small muted" for="notes">Notes</label><textarea id="notes" data-field="notes" style="min-height:64px" placeholder="How it went, weights, anything to remember">${esc(s.notes || '')}</textarea>
         <button class="btn primary big" data-act="finish">Finish session</button></div>` : ''}</div>
@@ -1848,7 +1887,7 @@ function renderWeek() {
       <span class="small">${DAYKEYS.filter(k2 => w.week.days[k2] && w.week.days[k2].blocks).map(k2 => `${k2[0].toUpperCase() + k2.slice(1)} ${w.week.days[k2].minutes} min${w.week.days[k2].optional ? ' (opt.)' : ''}`).join(' · ')}</span></button>`; }).join('');
   const overview = PLAN.weeks.map(w => `<tr><td><b>${w.n}</b></td><td><b>${esc(w.title)}</b>${w.outline ? ' <span class="tag">outline</span>' : ''}<br><span class="small muted">${esc(w.purpose)}</span><br>
       <span class="small">${DAYKEYS.filter(k => w.days[k] && w.days[k].blocks).map(k => `${k[0].toUpperCase() + k.slice(1)} ${w.days[k].minutes} min${w.days[k].optional ? ' (opt.)' : ''}`).join(' · ')}</span></td></tr>`).join('');
-  const lib = Object.entries(PLAN.blocks).map(([id, b]) => `<details><summary>${esc(b.name)}${b.extra ? ' <span class="tag">extra</span>' : ''}</summary>${b.items.map(exRow).join('')}</details>`).join('');
+  const lib = Object.entries(PLAN.blocks).map(([id, b]) => `<details><summary>${esc(b.name)}${b.extra ? ' <span class="tag">extra</span>' : ''}</summary>${b.items.map(exBtn).join('')}</details>`).join('');
   return `<div class="card top"><div class="seg ver" role="group" aria-label="Week"><button class="btn${mon === thisMon ? ' on' : ''}" data-act="week-to" data-v="${thisMon}" aria-pressed="${mon === thisMon}">This week</button><button class="btn${mon === nextMon ? ' on' : ''}" data-act="week-to" data-v="${nextMon}" aria-pressed="${mon === nextMon}">Next week</button></div>
     <div class="spread" style="margin-top:12px"><h2>${wi.pre ? (wi.restart ? 'Break' : 'Before the plan') : `Week ${wi.n}${wi.repeatOf ? ` (repeats week ${wi.repeatOf})` : ''}`}</h2>
       <span class="row"><button class="btn" data-act="week" data-v="-7" aria-label="Previous week">‹</button><button class="btn" data-act="week" data-v="7" aria-label="Next week">›</button></span></div>
@@ -2195,26 +2234,27 @@ async function soundChoose(id, file) {
 }
 soundsLoad();
 const mmss = s => `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`;
-const rest = { end: 0, timer: null, over: false };
+const rest = { end: 0, timer: null, over: false, label: 'Rest' };
 /* Timers are saved on the device, so a rest or interval timer comes back if the phone closes the app in the background. */
-const saveTimers = () => store('timers', { rest: rest.end || 0, iv: iv.start ? { start: iv.start, work: iv.work, rest: iv.rest, rounds: iv.rounds } : null });
-function restStart(secs) {
+const saveTimers = () => store('timers', { rest: rest.end || 0, label: rest.label, iv: iv.start ? { start: iv.start, work: iv.work, rest: iv.rest, rounds: iv.rounds } : null });
+function restStart(secs, label) {
   unlockAudio(true);                                             // unlock audio on this tap
-  rest.end = Date.now() + secs * 1000; rest.total = secs; rest.over = false; restRun();
+  rest.end = Date.now() + secs * 1000; rest.total = secs; rest.over = false; rest.label = label || 'Rest'; restRun();
 }
+const restLab = over => over ? (rest.label === 'Rest' ? 'Rest over' : 'Time up') : rest.label;
 function restRun() { clearInterval(rest.timer); rest.timer = setInterval(restTick, 250); saveTimers(); restTick(); }
 /* When the rest is over the bar stays and counts the time over (red), so a long rest shows; it goes after 2 minutes or on Done. */
 function restTick() {
   const left = Math.ceil((rest.end - Date.now()) / 1000), bar = $('#restBar');
   bigSync(left); document.body.classList.add('resting');
-  const wr = $('#woRest'); if (wr) { wr.hidden = false; wr.classList.toggle('over', left <= 0); wr.classList.toggle('warn', left > 0 && left <= 10); $('#woRestLab').textContent = left <= 0 ? 'Rest over' : 'Rest'; $('#woRestNum').textContent = left <= 0 ? '+' + mmss(-left) : mmss(left); wr.querySelector('[data-act="rest-stop"]').textContent = left <= 0 ? 'Done' : 'Stop'; }
+  const wr = $('#woRest'); if (wr) { wr.hidden = false; wr.classList.toggle('over', left <= 0); wr.classList.toggle('warn', left > 0 && left <= 10); $('#woRestLab').textContent = restLab(left <= 0); $('#woRestNum').textContent = left <= 0 ? '+' + mmss(-left) : mmss(left); wr.querySelector('[data-act="rest-stop"]').textContent = left <= 0 ? 'Done' : 'Stop'; }
   if (left <= 0) {
     if (!rest.over) { rest.over = true; sound('rest'); }
     if (-left >= 120) return restStop();
     bar.hidden = false; bar.classList.add('over'); $('#restLab').textContent = 'Over'; $('#restLeft').textContent = '+' + mmss(-left);
     $('#restBar [data-act="rest-stop"]').textContent = 'Done'; return;
   }
-  rest.over = false; bar.hidden = false; bar.classList.remove('over'); $('#restLab').textContent = 'Rest'; $('#restLeft').textContent = mmss(left);
+  rest.over = false; bar.hidden = false; bar.classList.remove('over'); $('#restLab').textContent = rest.label; $('#restLeft').textContent = mmss(left);
   $('#restBar [data-act="rest-stop"]').textContent = 'Stop';
 }
 function restStop() { rest.end = 0; rest.over = false; clearInterval(rest.timer); rest.timer = null; $('#restBar').hidden = true; saveTimers(); audioRelease(); document.body.classList.remove('resting'); if ($('#bigDlg').open) $('#bigDlg').close(); dockSync(); if ($('#woRest')) $('#woRest').hidden = true; }
@@ -2223,7 +2263,7 @@ function bigSync(left) {
   const d = $('#bigDlg'); if (!d.open) return;
   const over = left <= 0, pct = over ? 0 : Math.min(1, left / (rest.total || left));
   $('#bigNum').textContent = over ? '+' + mmss(-left) : mmss(left);
-  $('#bigLab').textContent = over ? 'Rest over' : 'Rest';
+  $('#bigLab').textContent = restLab(over);
   $('#bigArc').style.strokeDashoffset = String(100 - pct * 100);
   d.classList.toggle('warn', !over && left <= 10); d.classList.toggle('over', over);
   $('#bigStop').textContent = over ? 'Done' : 'Stop';
@@ -2254,7 +2294,7 @@ function restAdjust(sec) {
 }
 function timersRestore() {
   const t = load('timers', null), nowMs = Date.now(); if (!t) return;
-  if (t.rest && nowMs < t.rest + 120000) { rest.end = t.rest; rest.over = nowMs >= t.rest; restRun(); }   // no second sound if it already ended
+  if (t.rest && nowMs < t.rest + 120000) { rest.end = t.rest; rest.label = t.label || 'Rest'; rest.over = nowMs >= t.rest; restRun(); }   // no second sound if it already ended
   const v = t.iv;
   if (v && v.start && nowMs < v.start + (5 + v.rounds * (v.work + v.rest)) * 1000) {
     Object.assign(iv, v, { key: '', pid: '' }); ivOpen(v.work, v.rest, v.rounds, '', false);
@@ -2295,6 +2335,7 @@ $('#ivDel').onclick = () => {
   data.ivPresets[iv.pid] = { id: iv.pid, del: true, t: now() }; iv.pid = ''; persist(); render();
   $('#ivDel').hidden = true; $('#ivMsg').textContent = 'Quick button removed.';
 };
+$('#ivDlg').addEventListener('close', () => renderOptions());
 function ivStop(msg) {
   clearInterval(iv.timer); iv.timer = null; iv.start = 0; saveTimers(); audioRelease();
   $('#ivDlg').classList.remove('hard', 'run');
@@ -2371,13 +2412,14 @@ view.addEventListener('click', async e => {
     case 'tick': {
       const i = b.dataset.i, k = +b.dataset.k; let added = false;
       touchSession(date, s => { const cur = s.ticks[i] || 0; added = cur !== k + 1; s.ticks[i] = added ? k + 1 : k; });
-      const bl = blocksOn(date).find(x => String(x.i) === String(i)), rs = bl ? restFor(bl) : 45;
+      const bl = blocksOn(date).find(x => String(x.i) === String(i)), rs = bl ? restAfter(bl) : 45;
       if (added && settings.autoRest && rs) restStart(rs);
       if (added && bl && k + 1 >= bl.sets && wo.date === date) setTimeout(() => { const all = blocksOn(date), s2 = sess(date) || {}, here = all.findIndex(x => x.i === bl.i), nx = woFirstOpen(all, s2, here + 1), any = woFirstOpen(all, s2); wo.idx = nx >= 0 ? nx : any >= 0 ? any : null; woSave(); render(); $('#woScreen') && $('#woScreen').scrollTo(0, 0); }, 1200);
       else if (added && bl && k + 1 >= bl.sets) setTimeout(() => { const c = document.querySelector('.block.cur'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - 80, behavior: REDUCED() ? 'auto' : 'smooth' }); }, 60);
       break; }
     case 'opt-open': $('#optDlg').showModal(); renderOptions(); return;
     case 'go': return showTab(v);
+    case 'hold': restStart(+v, 'Go'); break;
     case 'week-to': weekView = v; break;
     case 'week-add': viewDate = v; settings.tab = 'today'; saveSettings(); openExtra.add(v); window.scrollTo(0, 0); break;
     case 'plan-open': weekView = addDays(mondayOf(todayIso()), 7); settings.tab = 'week'; saveSettings(); window.scrollTo(0, 0); break;
